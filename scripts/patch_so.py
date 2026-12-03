@@ -1,17 +1,15 @@
-"""Binary patcher v4 for libcocos2dcpp.so (arm64): P1 + P3 + P5a.
+"""Binary patcher v5 for libcocos2dcpp.so (arm64): P1 + P3 + P5a + P5b.
 
-  P1  0x847a28   hash-check exit(0) -> B cleanup        (songlist/packlist/unlocks freedom)
-  P3  host constants exact-length rewrite:
-        0x59f1d1 "arcapi-v4.lowiro.com" -> "arcaea-api.tipb5.top"
-        0x5719a0 "auth-v2.lowiro.com"   -> "arc-auth.tipb5.top"
-  P5a 0x1a581b0  file-content loader vfunc -> B cave    (ArcaeaData override)
-      cave lives in the dead compiler-credits string at 0x4b3c28+0x40 (973B region).
-      Logic: build "/sdcard/ArcaeaData/" + <filename>; if that file exists, read it
-      fully and construct the std::string result exactly like the original loader
-      would (libc++ SSO / heap layout), then RET without running the original.
-      Otherwise fall through to the original function body.
-      Covers: songs/songlist|packlist|unlocks, *.aff, and any string-loaded asset.
-      (Audio/texture resolution via FileUtils is NOT covered by this hook.)
+  P1   0x847a28   hash-check exit(0) -> B cleanup
+  P3   host constants exact-length rewrite (arcaea-api / arc-auth)
+  P5a  0x1a581b0  string-loader vfunc  -> cave1  (ArcaeaData content override)
+  P5b  0x91c898   path-resolver vfunc  -> cave2  (ArcaeaData path override;
+                   covers audio/textures/anything that resolves asset names)
+
+Both caves live in the dead compiler-credits string (DONOR, 973 bytes):
+  [0x00..0x5F] data: "/sdcard/ArcaeaData/" prefix + "r" mode
+  [0x60..]     cave1 code (string loader hook)
+  [0x240..]    cave2 code (path resolver hook)
 """
 import os
 import struct
@@ -22,8 +20,8 @@ from keystone import Ks, KS_ARCH_ARM64, KS_MODE_LITTLE_ENDIAN
 SRC = r"F:\Arcaea crack\apk_extracted\lib\arm64-v8a\libcocos2dcpp.so"
 DST = r"F:\Arcaea crack\patched_lib\arm64-v8a\libcocos2dcpp.so"
 
-HOST_GAME = b"arcaea-api.tipb5.top"   # 20 chars
-HOST_AUTH = b"arc-auth.tipb5.top"     # 18 chars
+HOST_GAME = b"arcaea-api.tipb5.top"
+HOST_AUTH = b"arc-auth.tipb5.top"
 
 PLT = {
     "fopen":  0x1AF47A0,
@@ -38,60 +36,73 @@ PLT = {
     "new":    0x1AF3D40,
 }
 
-LOADER_FN = 0x1A581B0      # vfunc: load file content -> std::string (sret x8)
-LOADER_CONT = 0x1A581B4    # first insn after its `sub sp, sp, #0x40`
+LOADER_FN, LOADER_CONT = 0x1A581B0, 0x1A581B4     # load-string vfunc (frame 0x40)
+RESOLVER_FN, RESOLVER_CONT = 0x91C898, 0x91C89C   # name->path vfunc (frame 0xd0)
 
-DONOR = 0x4B3C28           # compiler-credits string (973 bytes, dead)
+DONOR = 0x4B3C28
 CAVE_VA = DONOR + 0x40
-CODE_OFF = 0x60            # data area 0x00..0x5F
-PATH_OFF = 0x00            # "/sdcard/ArcaeaData/" prefix (19 bytes + NUL)
-MODE_OFF = 0x20            # "r"
+DATA_OFF = 0x00
+PATH_OFF = 0x00
+MODE_OFF = 0x20
+C1_OFF = 0x60
+C2_OFF = 0x240
+CAVE_MAX = 973 - 0x40
 
 
 def adrp_add(dst, target):
     return f"adrp {dst}, {target & ~0xFFF:#x}\nadd {dst}, {dst}, #{target & 0xFFF:#x}"
 
 
-def build_cave():
-    code_va = CAVE_VA + CODE_OFF
+def _tail(fallback_label, cont, frame):
+    """shared fallback skeleton text is inlined per cave (different frames)"""
+    return f"""
+{fallback_label}:
+    ldr x8, [sp, #0x10]
+    ldr x1, [sp, #8]
+    ldr x2, [sp, #0x28]
+    ldr x0, [sp]
+    ldr x30, [sp, #0x18]
+    add sp, sp, #0x180
+    sub sp, sp, #{frame:#x}
+    b {cont:#x}
+"""
+
+
+def build_cave1():
+    code_va = CAVE_VA + C1_OFF
     asm = f"""
     sub sp, sp, #0x180
     stp x0, x1, [sp]
     stp x8, x30, [sp, #0x10]
-
     ldr x9, [sp, #8]
     ldrb w10, [x9]
-    tbnz w10, #0, heap
+    tbnz w10, #0, L_h1
     add x9, x9, #1
-    b gotcstr
-heap:
+    b L_g1
+L_h1:
     ldr x9, [x9, #16]
-gotcstr:
+L_g1:
     str x9, [sp, #0x20]
-
     add x0, sp, #0x40
     {adrp_add('x1', CAVE_VA + PATH_OFF)}
     mov x2, #20
     bl {PLT['memcpy']:#x}
-
     ldr x0, [sp, #0x20]
     bl {PLT['strlen']:#x}
     mov x2, x0
-    cbz x2, fallback
+    cbz x2, L_fb1
     cmp x2, #0x100
-    b.hi fallback
+    b.hi L_fb1
     add x0, sp, #0x40
     add x0, x0, #19
     ldr x1, [sp, #0x20]
     add x2, x2, #1
     bl {PLT['memcpy']:#x}
-
     add x0, sp, #0x40
     {adrp_add('x1', CAVE_VA + MODE_OFF)}
     bl {PLT['fopen']:#x}
-    cbz x0, fallback
+    cbz x0, L_fb1
     str x0, [sp, #0x28]
-
     mov x1, #0
     mov w2, #2
     bl {PLT['fseek']:#x}
@@ -99,17 +110,16 @@ gotcstr:
     bl {PLT['ftell']:#x}
     mov x2, x0
     cmp x2, #0
-    b.le fclosefb
+    b.le L_clfb
     str x2, [sp, #0x30]
     ldr x0, [sp, #0x28]
     mov x1, #0
     mov w2, #0
     bl {PLT['fseek']:#x}
-
     ldr x0, [sp, #0x30]
     add x0, x0, #1
     bl {PLT['malloc']:#x}
-    cbz x0, fclosefb
+    cbz x0, L_clfb
     str x0, [sp, #0x38]
     mov x1, #1
     ldr x2, [sp, #0x30]
@@ -117,26 +127,25 @@ gotcstr:
     bl {PLT['fread']:#x}
     ldr x0, [sp, #0x28]
     bl {PLT['fclose']:#x}
-
     ldr x2, [sp, #0x30]
     ldr x1, [sp, #0x38]
     strb wzr, [x1, x2]
     ldr x8, [sp, #0x10]
     cmp x2, #22
-    b.hi longstr
+    b.hi L_l1
     lsl w9, w2, #1
     strb w9, [x8]
     add x0, x8, #1
     add x2, x2, #1
     bl {PLT['memcpy']:#x}
-    b builtdone
-longstr:
+    b L_d1
+L_l1:
     add x9, x2, #16
     and x9, x9, #0xfffffffffffffff0
     mov x0, x9
     str x9, [sp, #0x48]
     bl {PLT['new']:#x}
-    cbz x0, freenfail
+    cbz x0, L_nf1
     mov x3, x0
     ldr x8, [sp, #0x10]
     ldr x9, [sp, #0x48]
@@ -149,38 +158,103 @@ longstr:
     ldr x1, [sp, #0x38]
     add x2, x2, #1
     bl {PLT['memcpy']:#x}
-builtdone:
+L_d1:
     ldr x0, [sp, #0x38]
     bl {PLT['free']:#x}
     ldp x8, x30, [sp, #0x10]
     add sp, sp, #0x180
     ret
-
-freenfail:
+L_nf1:
     ldr x0, [sp, #0x38]
     bl {PLT['free']:#x}
-fclosefb:
+L_clfb:
     ldr x0, [sp, #0x28]
     bl {PLT['fclose']:#x}
-fallback:
-    ldr x8, [sp, #0x10]
-    ldr x1, [sp, #8]
-    ldr x0, [sp]
-    ldr x30, [sp, #0x18]
-    add sp, sp, #0x180
-    sub sp, sp, #0x40
-    b {LOADER_CONT:#x}
-"""
+""" + _tail("L_fb1", LOADER_CONT, 0x40)
     ks = Ks(KS_ARCH_ARM64, KS_MODE_LITTLE_ENDIAN)
     code, _ = ks.asm("\n".join(l for l in asm.splitlines() if not l.strip().startswith(";")),
                      addr=code_va)
-    code = bytes(code)
-    blob = bytearray(CODE_OFF + len(code))
-    blob[PATH_OFF:PATH_OFF + 20] = b"/sdcard/ArcaeaData/\x00"
-    blob[MODE_OFF:MODE_OFF + 2] = b"r\x00"
-    blob[CODE_OFF:] = code
-    assert len(blob) <= 973 - 0x40, f"cave too big: {len(blob)}"
-    return bytes(blob)
+    return bytes(code)
+
+
+def build_cave2():
+    code_va = CAVE_VA + C2_OFF
+    asm = f"""
+    sub sp, sp, #0x180
+    stp x0, x1, [sp]
+    stp x8, x30, [sp, #0x10]
+    str x2, [sp, #0x28]
+    ldr x9, [sp, #8]
+    ldrb w10, [x9]
+    tbnz w10, #0, L_h2
+    add x9, x9, #1
+    b L_g2
+L_h2:
+    ldr x9, [x9, #16]
+L_g2:
+    str x9, [sp, #0x20]
+    add x0, sp, #0x40
+    {adrp_add('x1', CAVE_VA + PATH_OFF)}
+    mov x2, #20
+    bl {PLT['memcpy']:#x}
+    ldr x0, [sp, #0x20]
+    bl {PLT['strlen']:#x}
+    mov x2, x0
+    cbz x2, L_fb2
+    cmp x2, #0x100
+    b.hi L_fb2
+    add x0, sp, #0x40
+    add x0, x0, #19
+    ldr x1, [sp, #0x20]
+    add x2, x2, #1
+    bl {PLT['memcpy']:#x}
+    add x0, sp, #0x40
+    {adrp_add('x1', CAVE_VA + MODE_OFF)}
+    bl {PLT['fopen']:#x}
+    cbz x0, L_fb2
+    bl {PLT['fclose']:#x}
+    add x0, sp, #0x40
+    bl {PLT['strlen']:#x}
+    mov x2, x0
+    str x2, [sp, #0x50]
+    ldr x8, [sp, #0x10]
+    cmp x2, #22
+    b.hi L_l2
+    lsl w9, w2, #1
+    strb w9, [x8]
+    add x0, x8, #1
+    add x1, sp, #0x40
+    add x2, x2, #1
+    bl {PLT['memcpy']:#x}
+    b L_d2
+L_l2:
+    add x9, x2, #16
+    and x9, x9, #0xfffffffffffffff0
+    mov x0, x9
+    str x9, [sp, #0x48]
+    bl {PLT['new']:#x}
+    cbz x0, L_fb2
+    mov x3, x0
+    ldr x8, [sp, #0x10]
+    ldr x9, [sp, #0x48]
+    orr x9, x9, #1
+    str x9, [x8]
+    ldr x2, [sp, #0x50]
+    str x2, [x8, #8]
+    str x3, [x8, #16]
+    mov x0, x3
+    add x1, sp, #0x40
+    add x2, x2, #1
+    bl {PLT['memcpy']:#x}
+L_d2:
+    ldp x8, x30, [sp, #0x10]
+    add sp, sp, #0x180
+    ret
+""" + _tail("L_fb2", RESOLVER_CONT, 0xd0)
+    ks = Ks(KS_ARCH_ARM64, KS_MODE_LITTLE_ENDIAN)
+    code, _ = ks.asm("\n".join(l for l in asm.splitlines() if not l.strip().startswith(";")),
+                     addr=code_va)
+    return bytes(code)
 
 
 def main():
@@ -196,7 +270,7 @@ def main():
     data[0x847A28:0x847A2C] = bytes.fromhex("8fffff17")
     print(f"P1  0x847a28 -> {dis(0x847A28)}")
 
-    # P3 host constants
+    # P3
     for va, new, orig in ((0x59F1D1, HOST_GAME, b"arcapi-v4.lowiro.com"),
                           (0x5719A0, HOST_AUTH, b"auth-v2.lowiro.com")):
         assert len(new) == len(orig)
@@ -205,19 +279,29 @@ def main():
         data[va:va + len(new)] = new
         print(f"P3  0x{va:x}: {orig.decode()} -> {new.decode()}")
 
-    # P5a cave + hook
-    cave = build_cave()
+    # shared data area
     assert bytes(data[DONOR:DONOR + 12]) == b"compiler: aa", bytes(data[DONOR:DONOR + 12])
-    data[CAVE_VA:CAVE_VA + len(cave)] = cave
-    print(f"P5a cave: {len(cave)} bytes at 0x{CAVE_VA:x}")
+    blob_data = bytearray(C2_OFF)
+    blob_data[PATH_OFF:PATH_OFF + 20] = b"/sdcard/ArcaeaData/\x00"
+    blob_data[MODE_OFF:MODE_OFF + 2] = b"r\x00"
 
-    src_va = LOADER_FN
-    dst_va = CAVE_VA + CODE_OFF
-    delta = (dst_va - src_va) // 4
-    insn = 0x14000000 | (delta & 0x3FFFFFF)
-    old = struct.unpack_from("<I", data, src_va)[0]
-    struct.pack_into("<I", data, src_va, insn)
-    print(f"P5a 0x{src_va:x}: {old:08x} -> {insn:08x}  ({dis(src_va)})")
+    c1 = build_cave1()
+    c2 = build_cave2()
+    print(f"cave1: {len(c1)} bytes (budget {C2_OFF - C1_OFF}), cave2: {len(c2)} bytes (budget {CAVE_MAX - C2_OFF})")
+    assert len(c1) <= C2_OFF - C1_OFF, "cave1 overflow"
+    assert len(c2) <= CAVE_MAX - C2_OFF, "cave2 overflow"
+    blob_data[C1_OFF:C1_OFF + len(c1)] = c1
+    data[CAVE_VA:CAVE_VA + C2_OFF] = blob_data
+    data[CAVE_VA + C2_OFF:CAVE_VA + C2_OFF + len(c2)] = c2
+    print(f"P5  caves written at 0x{CAVE_VA:x} (total {C2_OFF + len(c2)} bytes)")
+
+    for name, fn, cava in (("P5a loader", LOADER_FN, CAVE_VA + C1_OFF),
+                           ("P5b resolver", RESOLVER_FN, CAVE_VA + C2_OFF)):
+        delta = (cava - fn) // 4
+        insn = 0x14000000 | (delta & 0x3FFFFFF)
+        old = struct.unpack_from("<I", data, fn)[0]
+        struct.pack_into("<I", data, fn, insn)
+        print(f"{name} 0x{fn:x}: {old:08x} -> {insn:08x}  ({dis(fn)})")
 
     print("file size unchanged:", len(data))
     os.makedirs(os.path.dirname(DST), exist_ok=True)
