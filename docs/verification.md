@@ -26,12 +26,12 @@
 | 项 | 证据 | 状态 |
 |---|---|---|
 | 账户（用户名密码注册登录） | 公网验收 suite：register + basic-auth + 邮箱标识符登录全过 | ✅ |
-| 成绩存档 | 云存档双向实测（写 2 组→读 11 组回传）；score 两段式 + submission_hash 冒烟过 | ✅ |
+| 成绩存档 | 云存档双向实测；**score/token→score/song 提交在线实测**：哈希反作弊+分数自洽过→入库→PTT 产出（rating=298=0.298×1000 算术吻合） | ✅ |
 | PTT best30+recent10 | 目标公式为默认；数值实证 computed=expected（scripts/verify_ptt.py） | ✅ |
 | 排行榜 | /score/song/me（我的窗口）+ /score/song（榜单）实测 200 | ✅ |
 | 曲库实时更新 | 公网 songlist 570 首 + bundle 64 包 + baseline/后台合并机制 | ✅ |
 | Web 管理 UI | /admin/ 实测 200 | ✅ |
-| 公网可用 | `scripts/acceptance.py` 公网全链路 **11/11 PASS** | ✅ |
+| 公网可用 | `scripts/acceptance.py` 公网全链路 **12/12 PASS** | ✅ |
 
 ## ④ 宝塔 Docker + CF 隧道
 

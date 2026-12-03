@@ -105,6 +105,34 @@ def t_save_roundtrip():
     return f"write+read ok ({len(v)} groups)"
 
 
+def t_score_submit():
+    tok = state["token"]
+    st, d = call(BASE + "/score/token", headers={"Authorization": "Bearer " + tok})
+    song_token = d["value"]["token"]
+    st, sl = call(BASE + "/songs/songlist")
+    songs = sl.get("songs") or sl.get("value", {}).get("songs", [])
+    song_id = songs[0]["id"]
+    song_hash = "acceptance-verify-hash"
+    S, P, N, M = 0, 99, 1, 0           # shiny, perfect, near, miss (calc = 9.95e6 < 1e7 cap)
+    score = int(round(1e7 / (P + N + M) * (P + N / 2) + S))
+    health, modifier, clear_type, diff = 10, 0, 3, 2
+    x = (song_token + song_hash + song_id + str(diff) + str(score) + str(S) + str(P)
+         + str(N) + str(M) + str(health) + str(modifier) + str(clear_type))
+    inner = hashlib.md5((str(state["uid"]) + song_hash).encode()).hexdigest()
+    sub = hashlib.md5((x + inner).encode()).hexdigest()
+    st, d = call(BASE + "/score/song", {
+        "song_token": song_token, "song_hash": song_hash, "song_id": song_id,
+        "difficulty": diff, "score": score, "shiny_perfect_count": S,
+        "perfect_count": P, "near_count": N, "miss_count": M, "health": health,
+        "modifier": modifier, "clear_type": clear_type, "submission_hash": sub},
+        headers={"Authorization": "Bearer " + tok})
+    assert d.get("success"), d
+    st, me = call(BASE + "/user/me", headers={"Authorization": "Bearer " + tok})
+    rating = me["value"].get("rating", 0)
+    assert rating > 0, f"rating not computed: {rating}"
+    return f"score={score} ({song_id}) rating={rating}"
+
+
 def t_rank():
     st, d = call(BASE + "/score/song/me", headers={"Authorization": "Bearer " + state["token"]})
     st2, d2 = call(BASE + "/score/song", headers={"Authorization": "Bearer " + state["token"]})
@@ -124,6 +152,7 @@ def t_ptt_formula():
 for name, fn in [("health", t_health), ("register", t_register), ("login basic-auth", t_login_basic),
                  ("login email-identifier", t_login_identifier_variants), ("user/me packs", t_user_me_packs),
                  ("songlist", t_songlist), ("store bundles", t_bundle_packs), ("cloud-save roundtrip", t_save_roundtrip),
+                 ("score submit + PTT", t_score_submit),
                  ("ranking", t_rank), ("admin UI", t_admin_public_ui), ("PTT (best30+recent10)", t_ptt_formula)]:
     check(name, fn)
 
