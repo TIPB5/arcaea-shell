@@ -88,9 +88,10 @@ pin 表按 host 键控（map at `xmmword_1C708E0` 等）→ **自定义 host 应
   0x1a581b4（补跑原函数序言 `sub sp,#0x40`）。
 - 覆盖：songs/songlist|packlist|unlocks、*.aff 谱面、一切走该加载器的文本资源。
   **自制谱结构**：`/sdcard/ArcaeaData/songs/<songid>/`（aff/音频）+ `/sdcard/ArcaeaData/songs/songlist` 等。
-- ⚠️ **未覆盖**：FMOD 音频/贴图的路径解析走 FileUtils（另一层），P5b 待做：
-  hook `FileUtils::fullPathForFilename` 虚函数（同一单例 vtable 里，索引待定），
-  让 `/sdcard/ArcaeaData/` 作为第一搜索根。P5a+P5b 齐了才算自制谱完整支持（音频+谱面）。
+- ✅ **P5b 路径解析钩（已实现）**：hook `0x91c898`（同单例 vfunc10 = 名字→真实路径解析器，
+  sub_1898BD4 磁盘源经它取路径后 fopen）。洞 2：`/sdcard/ArcaeaData/<name>` 存在则返回该路径，
+  否则原逻辑。**音频（FMOD）/贴图/一切走此解析器的资源全部覆盖**——自制谱完整支持（音频+谱面）。
+  注：vfunc31（+248）会对路径二次变换，实测若有异常再补钩。
 
 ## P6 armeabi-v7a 32 位补丁（调研中，降级为待办）
 
