@@ -37,11 +37,14 @@ android:requestLegacyExternalStorage="true"
 ## P3 服务器地址覆盖（进行中，两阶段）
 
 **阶段一（已出包）：host 常量等长改写**
-- 0x59f1d1 `arcapi-v4.lowiro.com`(20字符) → `arcaea-api.tipb5.top`
-- 0x5719a0 `auth-v2.lowiro.com`(18字符) → `arc-auth.tipb5.top`
-- 原理：SSO size 字节是编译期按串长算死的 → **新 host 必须与原串等长**；
-  改写后 host/SNI/证书验证/pin-map key 全部自然跟随（自定义 host 无 pin 条目 → 直接放行）。
-- CF 隧道需挂两条主机名（arcaea-api / arc-auth → 同一私服）。
+- 0x59f1d1 `arcapi-v4.lowiro`(16B) → `arcaea-api.tipb5`；0x5719a0 `auth-v2.lowiro.c`(16B) → `arc-auth.tipb5.t`
+- ⚠️ **关键坑（曾致客户端零流量）**：拷贝序列不是整串加载——**前 16 字节走 ldr q 读常量，
+  尾部 4/2 字节是编译期烘焙的 MOV 立即数**（游戏 `mov w9,#0x632e; movk w9,#0x6d6f`=".com"，
+  认证 `mov w9,#0x6d6f`="om"）。只改常量会拼出 `xxx.tipb5.com`/`xxx.tipb5.tom` 之类的坏域名。
+  必须同时补丁立即数：0x89ebc8/0x89ebcc（→".top"）与 0x89ee98（→"op"）。
+  MOVZ/MOVK 编码：`0x52800000|imm16<<5|Rd` / `0x72A00000|imm16<<5|Rd`（LSL#16）。
+- 拷贝序列边界（动态覆盖 hook 的落点）：游戏 0x89ebb8..0x89ebe8（槽位 sp+0x1b8）、
+  认证 0x89ee88..0x89eeb4（槽位 sp+0x1a0）。
 
 **阶段二（待做）：UI 服务器地址行 + 动态覆盖**
 - CSB 克隆 username_field 为 server_field（flatbuffer 重写）或运行时注入创建 TextField；
