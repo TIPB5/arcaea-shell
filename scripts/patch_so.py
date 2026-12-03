@@ -26,6 +26,7 @@ HOST_AUTH = b"arc-auth.tipb5.top"
 PLT = {
     "fopen":  0x1AF47A0,
     "fclose": 0x1AF47B0,
+    "fgets":  0x1AF5DA0,
     "fread":  0x1AF4800,
     "fseek":  0x1AF4C90,
     "ftell":  0x1AF4E30,
@@ -38,6 +39,12 @@ PLT = {
 
 LOADER_FN, LOADER_CONT = 0x1A581B0, 0x1A581B4     # load-string vfunc (frame 0x40)
 RESOLVER_FN, RESOLVER_CONT = 0x91C898, 0x91C89C   # name->path vfunc (frame 0xd0)
+
+# P3d dynamic host: copy-block boundaries (SSO slot in caller frame)
+GAME_BLK, GAME_SLOT, GAME_SKIP = 0x89EBB8, 0x1B8, 0x89EBE8
+AUTH_BLK, AUTH_SLOT, AUTH_SKIP = 0x89EE88, 0x1A0, 0x89EEB4
+GAME_PASS_ADRP, AUTH_PASS_ADRP = 0x59F000, 0x571000
+DONOR2 = 0x4C7874          # RTTI lambda type-name string (419B, dead at runtime)
 
 DONOR = 0x4B3C28
 CAVE_VA = DONOR + 0x40
@@ -257,6 +264,135 @@ L_d2:
     return bytes(code)
 
 
+def build_cave3():
+    """Dynamic host: read /sdcard/ArcaeaData/server.txt at config-construction and
+    overwrite the host SSO slot (any length) before the map insert. Fixed layout in
+    DONOR2 (419B): [0x00]path [0x20]mode [0x28]stub_game(60) [0x64]stub_auth(60)
+    [0xA0]shared_read(<=136) [0x128]shared_build(<=123)."""
+    base = DONOR2
+    A_STUB_G = base + 0x20
+    A_STUB_A = base + 0x60
+    A_READ = base + 0xA0
+    A_BUILD = base + 0x134
+    parts = []
+
+    stub = f"""
+    sub sp, sp, #0x110
+    str x30, [sp, #0x100]
+    add x0, sp, #0x28
+    bl {A_READ:#x}
+    cbz x13, L_gp
+    add x8, sp, #0x2c8
+    mov x9, x13
+    add x10, sp, #0x28
+    bl {A_BUILD:#x}
+    ldr x30, [sp, #0x100]
+    add sp, sp, #0x110
+    b {GAME_SKIP:#x}
+L_gp:
+    ldr x30, [sp, #0x100]
+    add sp, sp, #0x110
+    adrp x9, {GAME_PASS_ADRP:#x}
+    b {GAME_BLK + 4:#x}
+"""
+    parts.append((A_STUB_G, stub, 64, "stub_game"))
+
+    stub = f"""
+    sub sp, sp, #0x110
+    str x30, [sp, #0x100]
+    add x0, sp, #0x28
+    bl {A_READ:#x}
+    cbz x13, L_ap
+    add x8, sp, #0x2b0
+    mov x9, x13
+    add x10, sp, #0x28
+    bl {A_BUILD:#x}
+    ldr x30, [sp, #0x100]
+    add sp, sp, #0x110
+    b {AUTH_SKIP:#x}
+L_ap:
+    ldr x30, [sp, #0x100]
+    add sp, sp, #0x110
+    adrp x9, {AUTH_PASS_ADRP:#x}
+    b {AUTH_BLK + 4:#x}
+"""
+    parts.append((A_STUB_A, stub, 64, "stub_auth"))
+
+    read = f"""
+    sub sp, sp, #0x40
+    str x30, [sp, #8]
+    str x0, [sp, #0x10]
+    {adrp_add('x0', base)}
+    mov w1, #0x72
+    bl {PLT['fopen']:#x}
+    cbz x0, L_z
+    str x0, [sp, #0x18]
+    ldr x0, [sp, #0x10]
+    mov w1, #0x80
+    ldr x2, [sp, #0x18]
+    bl {PLT['fgets']:#x}
+    ldr x0, [sp, #0x18]
+    bl {PLT['fclose']:#x}
+    ldr x0, [sp, #0x10]
+    bl {PLT['strlen']:#x}
+    mov x13, x0
+    cbz x13, L_z
+    ldr x0, [sp, #0x10]
+    add x9, x0, x13
+L_t:
+    cbz x13, L_z
+    ldrb w11, [x9, #-1]!
+    cmp w11, #0x0a
+    b.ne L_ok
+L_b:
+    strb wzr, [x9]
+    sub x13, x13, #1
+    b L_t
+L_ok:
+    cmp x13, #22
+    b.hi L_z
+    ldr x30, [sp, #8]
+    add sp, sp, #0x40
+    ret
+L_z:
+    mov x13, #0
+    ldr x30, [sp, #8]
+    add sp, sp, #0x40
+    ret
+"""
+    parts.append((A_READ, read, 148, "shared_read"))
+
+    build = f"""
+    sub sp, sp, #0x10
+    str x30, [sp]
+    lsl w11, w9, #1
+    strb w11, [x8]
+    add x0, x8, #1
+    mov x1, x10
+    add x2, x9, #1
+    bl {PLT['memcpy']:#x}
+    ldr x30, [sp]
+    add sp, sp, #0x10
+    ret
+"""
+    parts.append((A_BUILD, build, 107, "shared_build"))
+
+    ks = Ks(KS_ARCH_ARM64, KS_MODE_LITTLE_ENDIAN)
+    blob = bytearray(0x20)
+    blob[0:31] = b"/sdcard/ArcaeaData/server.txt\x00"
+    for addr, text, budget, name in parts:
+        code, _ = ks.asm("\n".join(l for l in text.splitlines() if not l.strip().startswith(";")),
+                         addr=addr)
+        code = bytes(code)
+        assert len(code) <= budget, f"{name}: {len(code)} > {budget}"
+        print(f"    cave3.{name}: {len(code)}B @0x{addr:x} (budget {budget})")
+        off = addr - base
+        blob += b"\x00" * max(0, off - len(blob))
+        blob[off:off + len(code)] = code
+    assert len(blob) <= 419, f"cave3 total {len(blob)} > 419"
+    return bytes(blob)
+
+
 def main():
     data = bytearray(open(SRC, "rb").read())
     md = Cs(CS_ARCH_ARM64, CS_MODE_ARM)
@@ -319,6 +455,19 @@ def main():
         old = struct.unpack_from("<I", data, fn)[0]
         struct.pack_into("<I", data, fn, insn)
         print(f"{name} 0x{fn:x}: {old:08x} -> {insn:08x}  ({dis(fn)})")
+
+    # P3d dynamic host cave (DONOR2 + two copy-block hooks)
+    c3 = build_cave3()
+    assert bytes(data[DONOR2:DONOR2 + 10]) == b"NSt6__ndk1", bytes(data[DONOR2:DONOR2 + 10])
+    data[DONOR2:DONOR2 + len(c3)] = c3
+    print(f"P3d cave3: {len(c3)} bytes at 0x{DONOR2:x}")
+    for name, blk, cava in (("P3d game", GAME_BLK, DONOR2 + 0x20),
+                            ("P3d auth", AUTH_BLK, DONOR2 + 0x60)):
+        delta = (cava - blk) // 4
+        insn = 0x14000000 | (delta & 0x3FFFFFF)
+        old = struct.unpack_from("<I", data, blk)[0]
+        struct.pack_into("<I", data, blk, insn)
+        print(f"{name} 0x{blk:x}: {old:08x} -> {insn:08x}")
 
     print("file size unchanged:", len(data))
     os.makedirs(os.path.dirname(DST), exist_ok=True)
