@@ -1,1232 +1,1541 @@
 {
- "CSParseBinary": {
-  "4": {
-   "name": "version",
-   "type": "flatbuffers::String",
-   "kind": "offset"
+ "tables": {
+  "CSParseBinary": {
+   "4": {
+    "name": "version",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "6": {
+    "name": "textures",
+    "type": "flatbuffers::Vector<flatbuffers::Offset<flatbuffers::String>>",
+    "kind": "offset"
+   },
+   "8": {
+    "name": "texturePngs",
+    "type": "flatbuffers::Vector<flatbuffers::Offset<flatbuffers::String>>",
+    "kind": "offset"
+   },
+   "10": {
+    "name": "nodeTree",
+    "type": "NodeTree",
+    "kind": "offset"
+   },
+   "12": {
+    "name": "action",
+    "type": "NodeAction",
+    "kind": "offset"
+   },
+   "14": {
+    "name": "animationList",
+    "type": "flatbuffers::Vector<flatbuffers::Offset<AnimationInfo>>",
+    "kind": "offset"
+   }
   },
-  "10": {
-   "name": "nodeTree",
-   "type": "NodeTree",
-   "kind": "offset"
+  "NodeTree": {
+   "4": {
+    "name": "classname",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "6": {
+    "name": "children",
+    "type": "flatbuffers::Vector<flatbuffers::Offset<NodeTree>>",
+    "kind": "offset"
+   },
+   "8": {
+    "name": "options",
+    "type": "Options",
+    "kind": "offset"
+   },
+   "10": {
+    "name": "customClassName",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   }
   },
-  "12": {
-   "name": "action",
-   "type": "NodeAction",
-   "kind": "offset"
+  "Options": {
+   "4": {
+    "name": "data",
+    "type": "Table",
+    "kind": "offset"
+   }
+  },
+  "WidgetOptions": {
+   "4": {
+    "name": "name",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "6": {
+    "name": "actionTag",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "8": {
+    "name": "rotationSkew",
+    "type": "RotationSkew",
+    "kind": "struct"
+   },
+   "10": {
+    "name": "zOrder",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "12": {
+    "name": "visible",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "14": {
+    "name": "alpha",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "16": {
+    "name": "tag",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "18": {
+    "name": "position",
+    "type": "Position",
+    "kind": "struct"
+   },
+   "20": {
+    "name": "scale",
+    "type": "Scale",
+    "kind": "struct"
+   },
+   "22": {
+    "name": "anchorPoint",
+    "type": "AnchorPoint",
+    "kind": "struct"
+   },
+   "24": {
+    "name": "color",
+    "type": "Color",
+    "kind": "struct"
+   },
+   "26": {
+    "name": "size",
+    "type": "FlatSize",
+    "kind": "struct"
+   },
+   "28": {
+    "name": "flipX",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "30": {
+    "name": "flipY",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "32": {
+    "name": "ignoreSize",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "34": {
+    "name": "touchEnabled",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "36": {
+    "name": "frameEvent",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "38": {
+    "name": "customProperty",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "40": {
+    "name": "callBackType",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "42": {
+    "name": "callBackName",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "44": {
+    "name": "layoutComponent",
+    "type": "LayoutComponentTable",
+    "kind": "offset"
+   }
+  },
+  "LayoutComponentTable": {
+   "4": {
+    "name": "positionXPercentEnabled",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "6": {
+    "name": "positionYPercentEnabled",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "8": {
+    "name": "positionXPercent",
+    "type": "float",
+    "kind": "value"
+   },
+   "10": {
+    "name": "positionYPercent",
+    "type": "float",
+    "kind": "value"
+   },
+   "12": {
+    "name": "sizeXPercentEnable",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "14": {
+    "name": "sizeYPercentEnable",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "16": {
+    "name": "sizeXPercent",
+    "type": "float",
+    "kind": "value"
+   },
+   "18": {
+    "name": "sizeYPercent",
+    "type": "float",
+    "kind": "value"
+   },
+   "20": {
+    "name": "stretchHorizontalEnabled",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "22": {
+    "name": "stretchVerticalEnabled",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "24": {
+    "name": "horizontalEdge",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "26": {
+    "name": "verticalEdge",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "28": {
+    "name": "leftMargin",
+    "type": "float",
+    "kind": "value"
+   },
+   "30": {
+    "name": "rightMargin",
+    "type": "float",
+    "kind": "value"
+   },
+   "32": {
+    "name": "topMargin",
+    "type": "float",
+    "kind": "value"
+   },
+   "34": {
+    "name": "bottomMargin",
+    "type": "float",
+    "kind": "value"
+   }
+  },
+  "SingleNodeOptions": {
+   "4": {
+    "name": "nodeOptions",
+    "type": "WidgetOptions",
+    "kind": "offset"
+   }
+  },
+  "SpriteOptions": {
+   "4": {
+    "name": "nodeOptions",
+    "type": "WidgetOptions",
+    "kind": "offset"
+   },
+   "6": {
+    "name": "fileNameData",
+    "type": "ResourceData",
+    "kind": "offset"
+   },
+   "8": {
+    "name": "blendFunc",
+    "type": "BlendFunc",
+    "kind": "struct"
+   }
+  },
+  "ParticleSystemOptions": {
+   "4": {
+    "name": "nodeOptions",
+    "type": "WidgetOptions",
+    "kind": "offset"
+   },
+   "6": {
+    "name": "fileNameData",
+    "type": "ResourceData",
+    "kind": "offset"
+   },
+   "8": {
+    "name": "blendFunc",
+    "type": "BlendFunc",
+    "kind": "struct"
+   }
+  },
+  "GameMapOptions": {
+   "4": {
+    "name": "nodeOptions",
+    "type": "WidgetOptions",
+    "kind": "offset"
+   },
+   "6": {
+    "name": "fileNameData",
+    "type": "ResourceData",
+    "kind": "offset"
+   }
+  },
+  "ButtonOptions": {
+   "4": {
+    "name": "widgetOptions",
+    "type": "WidgetOptions",
+    "kind": "offset"
+   },
+   "6": {
+    "name": "normalData",
+    "type": "ResourceData",
+    "kind": "offset"
+   },
+   "8": {
+    "name": "pressedData",
+    "type": "ResourceData",
+    "kind": "offset"
+   },
+   "10": {
+    "name": "disabledData",
+    "type": "ResourceData",
+    "kind": "offset"
+   },
+   "12": {
+    "name": "fontResource",
+    "type": "ResourceData",
+    "kind": "offset"
+   },
+   "14": {
+    "name": "text",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "16": {
+    "name": "fontName",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "18": {
+    "name": "fontSize",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "20": {
+    "name": "textColor",
+    "type": "Color",
+    "kind": "struct"
+   },
+   "22": {
+    "name": "capInsets",
+    "type": "CapInsets",
+    "kind": "struct"
+   },
+   "24": {
+    "name": "scale9Size",
+    "type": "FlatSize",
+    "kind": "struct"
+   },
+   "26": {
+    "name": "scale9Enabled",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "28": {
+    "name": "displaystate",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "30": {
+    "name": "outlineEnabled",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "32": {
+    "name": "outlineColor",
+    "type": "Color",
+    "kind": "struct"
+   },
+   "34": {
+    "name": "outlineSize",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "36": {
+    "name": "shadowEnabled",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "38": {
+    "name": "shadowColor",
+    "type": "Color",
+    "kind": "struct"
+   },
+   "40": {
+    "name": "shadowOffsetX",
+    "type": "float",
+    "kind": "value"
+   },
+   "42": {
+    "name": "shadowOffsetY",
+    "type": "float",
+    "kind": "value"
+   },
+   "44": {
+    "name": "shadowBlurRadius",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "46": {
+    "name": "isLocalized",
+    "type": "uint8_t",
+    "kind": "value"
+   }
+  },
+  "CheckBoxOptions": {
+   "4": {
+    "name": "widgetOptions",
+    "type": "WidgetOptions",
+    "kind": "offset"
+   },
+   "6": {
+    "name": "backGroundBoxData",
+    "type": "ResourceData",
+    "kind": "offset"
+   },
+   "8": {
+    "name": "backGroundBoxSelectedData",
+    "type": "ResourceData",
+    "kind": "offset"
+   },
+   "10": {
+    "name": "frontCrossData",
+    "type": "ResourceData",
+    "kind": "offset"
+   },
+   "12": {
+    "name": "backGroundBoxDisabledData",
+    "type": "ResourceData",
+    "kind": "offset"
+   },
+   "14": {
+    "name": "frontCrossDisabledData",
+    "type": "ResourceData",
+    "kind": "offset"
+   },
+   "16": {
+    "name": "selectedState",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "18": {
+    "name": "displaystate",
+    "type": "uint8_t",
+    "kind": "value"
+   }
+  },
+  "ImageViewOptions": {
+   "4": {
+    "name": "widgetOptions",
+    "type": "WidgetOptions",
+    "kind": "offset"
+   },
+   "6": {
+    "name": "fileNameData",
+    "type": "ResourceData",
+    "kind": "offset"
+   },
+   "8": {
+    "name": "capInsets",
+    "type": "CapInsets",
+    "kind": "struct"
+   },
+   "10": {
+    "name": "scale9Size",
+    "type": "FlatSize",
+    "kind": "struct"
+   },
+   "12": {
+    "name": "scale9Enabled",
+    "type": "uint8_t",
+    "kind": "value"
+   }
+  },
+  "TextAtlasOptions": {
+   "4": {
+    "name": "widgetOptions",
+    "type": "WidgetOptions",
+    "kind": "offset"
+   },
+   "6": {
+    "name": "charMapFileData",
+    "type": "ResourceData",
+    "kind": "offset"
+   },
+   "8": {
+    "name": "stringValue",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "10": {
+    "name": "startCharMap",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "12": {
+    "name": "itemWidth",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "14": {
+    "name": "itemHeight",
+    "type": "int32_t",
+    "kind": "value"
+   }
+  },
+  "TextBMFontOptions": {
+   "4": {
+    "name": "widgetOptions",
+    "type": "WidgetOptions",
+    "kind": "offset"
+   },
+   "6": {
+    "name": "fileNameData",
+    "type": "ResourceData",
+    "kind": "offset"
+   },
+   "8": {
+    "name": "text",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "10": {
+    "name": "isLocalized",
+    "type": "uint8_t",
+    "kind": "value"
+   }
+  },
+  "TextOptions": {
+   "4": {
+    "name": "widgetOptions",
+    "type": "WidgetOptions",
+    "kind": "offset"
+   },
+   "6": {
+    "name": "fontResource",
+    "type": "ResourceData",
+    "kind": "offset"
+   },
+   "8": {
+    "name": "fontName",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "10": {
+    "name": "fontSize",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "12": {
+    "name": "text",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "14": {
+    "name": "areaWidth",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "16": {
+    "name": "areaHeight",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "18": {
+    "name": "hAlignment",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "20": {
+    "name": "vAlignment",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "22": {
+    "name": "touchScaleEnable",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "24": {
+    "name": "isCustomSize",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "26": {
+    "name": "outlineEnabled",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "28": {
+    "name": "outlineColor",
+    "type": "Color",
+    "kind": "struct"
+   },
+   "30": {
+    "name": "outlineSize",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "32": {
+    "name": "shadowEnabled",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "34": {
+    "name": "shadowColor",
+    "type": "Color",
+    "kind": "struct"
+   },
+   "36": {
+    "name": "shadowOffsetX",
+    "type": "float",
+    "kind": "value"
+   },
+   "38": {
+    "name": "shadowOffsetY",
+    "type": "float",
+    "kind": "value"
+   },
+   "40": {
+    "name": "shadowBlurRadius",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "42": {
+    "name": "isLocalized",
+    "type": "uint8_t",
+    "kind": "value"
+   }
+  },
+  "TextFieldOptions": {
+   "4": {
+    "name": "widgetOptions",
+    "type": "WidgetOptions",
+    "kind": "offset"
+   },
+   "6": {
+    "name": "fontResource",
+    "type": "ResourceData",
+    "kind": "offset"
+   },
+   "8": {
+    "name": "fontName",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "10": {
+    "name": "fontSize",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "12": {
+    "name": "text",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "14": {
+    "name": "placeHolder",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "16": {
+    "name": "passwordEnabled",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "18": {
+    "name": "passwordStyleText",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "20": {
+    "name": "maxLengthEnabled",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "22": {
+    "name": "maxLength",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "24": {
+    "name": "areaWidth",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "26": {
+    "name": "areaHeight",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "28": {
+    "name": "isCustomSize",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "30": {
+    "name": "isLocalized",
+    "type": "uint8_t",
+    "kind": "value"
+   }
+  },
+  "LoadingBarOptions": {
+   "4": {
+    "name": "widgetOptions",
+    "type": "WidgetOptions",
+    "kind": "offset"
+   },
+   "6": {
+    "name": "textureData",
+    "type": "ResourceData",
+    "kind": "offset"
+   },
+   "8": {
+    "name": "percent",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "10": {
+    "name": "direction",
+    "type": "int32_t",
+    "kind": "value"
+   }
+  },
+  "SliderOptions": {
+   "4": {
+    "name": "widgetOptions",
+    "type": "WidgetOptions",
+    "kind": "offset"
+   },
+   "6": {
+    "name": "barFileNameData",
+    "type": "ResourceData",
+    "kind": "offset"
+   },
+   "8": {
+    "name": "ballNormalData",
+    "type": "ResourceData",
+    "kind": "offset"
+   },
+   "10": {
+    "name": "ballPressedData",
+    "type": "ResourceData",
+    "kind": "offset"
+   },
+   "12": {
+    "name": "ballDisabledData",
+    "type": "ResourceData",
+    "kind": "offset"
+   },
+   "14": {
+    "name": "progressBarData",
+    "type": "ResourceData",
+    "kind": "offset"
+   },
+   "16": {
+    "name": "percent",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "18": {
+    "name": "displaystate",
+    "type": "uint8_t",
+    "kind": "value"
+   }
+  },
+  "PanelOptions": {
+   "4": {
+    "name": "widgetOptions",
+    "type": "WidgetOptions",
+    "kind": "offset"
+   },
+   "6": {
+    "name": "backGroundImageData",
+    "type": "ResourceData",
+    "kind": "offset"
+   },
+   "8": {
+    "name": "clipEnabled",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "10": {
+    "name": "bgColor",
+    "type": "Color",
+    "kind": "struct"
+   },
+   "12": {
+    "name": "bgStartColor",
+    "type": "Color",
+    "kind": "struct"
+   },
+   "14": {
+    "name": "bgEndColor",
+    "type": "Color",
+    "kind": "struct"
+   },
+   "16": {
+    "name": "colorType",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "18": {
+    "name": "bgColorOpacity",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "20": {
+    "name": "colorVector",
+    "type": "ColorVector",
+    "kind": "struct"
+   },
+   "22": {
+    "name": "capInsets",
+    "type": "CapInsets",
+    "kind": "struct"
+   },
+   "24": {
+    "name": "scale9Size",
+    "type": "FlatSize",
+    "kind": "struct"
+   },
+   "26": {
+    "name": "backGroundScale9Enabled",
+    "type": "uint8_t",
+    "kind": "value"
+   }
+  },
+  "ScrollViewOptions": {
+   "4": {
+    "name": "widgetOptions",
+    "type": "WidgetOptions",
+    "kind": "offset"
+   },
+   "6": {
+    "name": "backGroundImageData",
+    "type": "ResourceData",
+    "kind": "offset"
+   },
+   "8": {
+    "name": "clipEnabled",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "10": {
+    "name": "bgColor",
+    "type": "Color",
+    "kind": "struct"
+   },
+   "12": {
+    "name": "bgStartColor",
+    "type": "Color",
+    "kind": "struct"
+   },
+   "14": {
+    "name": "bgEndColor",
+    "type": "Color",
+    "kind": "struct"
+   },
+   "16": {
+    "name": "colorType",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "18": {
+    "name": "bgColorOpacity",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "20": {
+    "name": "colorVector",
+    "type": "ColorVector",
+    "kind": "struct"
+   },
+   "22": {
+    "name": "capInsets",
+    "type": "CapInsets",
+    "kind": "struct"
+   },
+   "24": {
+    "name": "scale9Size",
+    "type": "FlatSize",
+    "kind": "struct"
+   },
+   "26": {
+    "name": "backGroundScale9Enabled",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "28": {
+    "name": "innerSize",
+    "type": "FlatSize",
+    "kind": "struct"
+   },
+   "30": {
+    "name": "direction",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "32": {
+    "name": "bounceEnabled",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "34": {
+    "name": "scrollbarEnabeld",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "36": {
+    "name": "scrollbarAutoHide",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "38": {
+    "name": "scrollbarAutoHideTime",
+    "type": "float",
+    "kind": "value"
+   }
+  },
+  "PageViewOptions": {
+   "4": {
+    "name": "widgetOptions",
+    "type": "WidgetOptions",
+    "kind": "offset"
+   },
+   "6": {
+    "name": "backGroundImageData",
+    "type": "ResourceData",
+    "kind": "offset"
+   },
+   "8": {
+    "name": "clipEnabled",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "10": {
+    "name": "bgColor",
+    "type": "Color",
+    "kind": "struct"
+   },
+   "12": {
+    "name": "bgStartColor",
+    "type": "Color",
+    "kind": "struct"
+   },
+   "14": {
+    "name": "bgEndColor",
+    "type": "Color",
+    "kind": "struct"
+   },
+   "16": {
+    "name": "colorType",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "18": {
+    "name": "bgColorOpacity",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "20": {
+    "name": "colorVector",
+    "type": "ColorVector",
+    "kind": "struct"
+   },
+   "22": {
+    "name": "capInsets",
+    "type": "CapInsets",
+    "kind": "struct"
+   },
+   "24": {
+    "name": "scale9Size",
+    "type": "FlatSize",
+    "kind": "struct"
+   },
+   "26": {
+    "name": "backGroundScale9Enabled",
+    "type": "uint8_t",
+    "kind": "value"
+   }
+  },
+  "ListViewOptions": {
+   "4": {
+    "name": "widgetOptions",
+    "type": "WidgetOptions",
+    "kind": "offset"
+   },
+   "6": {
+    "name": "backGroundImageData",
+    "type": "ResourceData",
+    "kind": "offset"
+   },
+   "8": {
+    "name": "clipEnabled",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "10": {
+    "name": "bgColor",
+    "type": "Color",
+    "kind": "struct"
+   },
+   "12": {
+    "name": "bgStartColor",
+    "type": "Color",
+    "kind": "struct"
+   },
+   "14": {
+    "name": "bgEndColor",
+    "type": "Color",
+    "kind": "struct"
+   },
+   "16": {
+    "name": "colorType",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "18": {
+    "name": "bgColorOpacity",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "20": {
+    "name": "colorVector",
+    "type": "ColorVector",
+    "kind": "struct"
+   },
+   "22": {
+    "name": "capInsets",
+    "type": "CapInsets",
+    "kind": "struct"
+   },
+   "24": {
+    "name": "scale9Size",
+    "type": "FlatSize",
+    "kind": "struct"
+   },
+   "26": {
+    "name": "backGroundScale9Enabled",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "28": {
+    "name": "innerSize",
+    "type": "FlatSize",
+    "kind": "struct"
+   },
+   "30": {
+    "name": "direction",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "32": {
+    "name": "bounceEnabled",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "34": {
+    "name": "itemMargin",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "36": {
+    "name": "directionType",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "38": {
+    "name": "horizontalType",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "40": {
+    "name": "verticalType",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   }
+  },
+  "ProjectNodeOptions": {
+   "4": {
+    "name": "nodeOptions",
+    "type": "WidgetOptions",
+    "kind": "offset"
+   },
+   "6": {
+    "name": "fileName",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "8": {
+    "name": "innerActionSpeed",
+    "type": "float",
+    "kind": "value"
+   }
+  },
+  "ComponentOptions": {
+   "4": {
+    "name": "nodeOptions",
+    "type": "WidgetOptions",
+    "kind": "offset"
+   },
+   "6": {
+    "name": "type",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "8": {
+    "name": "comAudioOptions",
+    "type": "ComAudioOptions",
+    "kind": "offset"
+   }
+  },
+  "ComAudioOptions": {
+   "4": {
+    "name": "nodeOptions",
+    "type": "WidgetOptions",
+    "kind": "offset"
+   },
+   "6": {
+    "name": "name",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "8": {
+    "name": "enabled",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "10": {
+    "name": "loop",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "12": {
+    "name": "volume",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "14": {
+    "name": "fileNameData",
+    "type": "ResourceData",
+    "kind": "offset"
+   }
+  },
+  "AnimationInfo": {
+   "4": {
+    "name": "name",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "6": {
+    "name": "startIndex",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "8": {
+    "name": "endIndex",
+    "type": "int32_t",
+    "kind": "value"
+   }
+  },
+  "NodeAction": {
+   "4": {
+    "name": "duration",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "6": {
+    "name": "speed",
+    "type": "float",
+    "kind": "value"
+   },
+   "8": {
+    "name": "timeLines",
+    "type": "flatbuffers::Vector<flatbuffers::Offset<TimeLine>>",
+    "kind": "offset"
+   },
+   "10": {
+    "name": "currentAnimationName",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   }
+  },
+  "TimeLine": {
+   "4": {
+    "name": "property",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "6": {
+    "name": "actionTag",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "8": {
+    "name": "frames",
+    "type": "flatbuffers::Vector<flatbuffers::Offset<Frame>>",
+    "kind": "offset"
+   }
+  },
+  "Frame": {
+   "4": {
+    "name": "pointFrame",
+    "type": "PointFrame",
+    "kind": "offset"
+   },
+   "6": {
+    "name": "scaleFrame",
+    "type": "ScaleFrame",
+    "kind": "offset"
+   },
+   "8": {
+    "name": "colorFrame",
+    "type": "ColorFrame",
+    "kind": "offset"
+   },
+   "10": {
+    "name": "textureFrame",
+    "type": "TextureFrame",
+    "kind": "offset"
+   },
+   "12": {
+    "name": "eventFrame",
+    "type": "EventFrame",
+    "kind": "offset"
+   },
+   "14": {
+    "name": "intFrame",
+    "type": "IntFrame",
+    "kind": "offset"
+   },
+   "16": {
+    "name": "boolFrame",
+    "type": "BoolFrame",
+    "kind": "offset"
+   },
+   "18": {
+    "name": "innerActionFrame",
+    "type": "InnerActionFrame",
+    "kind": "offset"
+   },
+   "20": {
+    "name": "blendFrame",
+    "type": "BlendFrame",
+    "kind": "offset"
+   }
+  },
+  "PointFrame": {
+   "4": {
+    "name": "frameIndex",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "6": {
+    "name": "tween",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "8": {
+    "name": "position",
+    "type": "Position",
+    "kind": "struct"
+   },
+   "10": {
+    "name": "easingData",
+    "type": "EasingData",
+    "kind": "offset"
+   }
+  },
+  "ScaleFrame": {
+   "4": {
+    "name": "frameIndex",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "6": {
+    "name": "tween",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "8": {
+    "name": "scale",
+    "type": "Scale",
+    "kind": "struct"
+   },
+   "10": {
+    "name": "easingData",
+    "type": "EasingData",
+    "kind": "offset"
+   }
+  },
+  "ColorFrame": {
+   "4": {
+    "name": "frameIndex",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "6": {
+    "name": "tween",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "8": {
+    "name": "color",
+    "type": "Color",
+    "kind": "struct"
+   },
+   "10": {
+    "name": "easingData",
+    "type": "EasingData",
+    "kind": "offset"
+   }
+  },
+  "TextureFrame": {
+   "4": {
+    "name": "frameIndex",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "6": {
+    "name": "tween",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "8": {
+    "name": "textureFile",
+    "type": "ResourceData",
+    "kind": "offset"
+   },
+   "10": {
+    "name": "easingData",
+    "type": "EasingData",
+    "kind": "offset"
+   }
+  },
+  "EventFrame": {
+   "4": {
+    "name": "frameIndex",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "6": {
+    "name": "tween",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "8": {
+    "name": "value",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "10": {
+    "name": "easingData",
+    "type": "EasingData",
+    "kind": "offset"
+   }
+  },
+  "IntFrame": {
+   "4": {
+    "name": "frameIndex",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "6": {
+    "name": "tween",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "8": {
+    "name": "value",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "10": {
+    "name": "easingData",
+    "type": "EasingData",
+    "kind": "offset"
+   }
+  },
+  "BoolFrame": {
+   "4": {
+    "name": "frameIndex",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "6": {
+    "name": "tween",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "8": {
+    "name": "value",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "10": {
+    "name": "easingData",
+    "type": "EasingData",
+    "kind": "offset"
+   }
+  },
+  "InnerActionFrame": {
+   "4": {
+    "name": "frameIndex",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "6": {
+    "name": "tween",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "8": {
+    "name": "innerActionType",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "10": {
+    "name": "currentAniamtionName",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "12": {
+    "name": "singleFrameIndex",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "14": {
+    "name": "easingData",
+    "type": "EasingData",
+    "kind": "offset"
+   }
+  },
+  "EasingData": {
+   "4": {
+    "name": "type",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "6": {
+    "name": "points",
+    "type": "flatbuffers::Vector<Position*>",
+    "kind": "offset"
+   }
+  },
+  "ResourceData": {
+   "4": {
+    "name": "path",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "6": {
+    "name": "plistFile",
+    "type": "flatbuffers::String",
+    "kind": "offset"
+   },
+   "8": {
+    "name": "resourceType",
+    "type": "int32_t",
+    "kind": "value"
+   }
+  },
+  "BlendFrame": {
+   "4": {
+    "name": "frameIndex",
+    "type": "int32_t",
+    "kind": "value"
+   },
+   "6": {
+    "name": "tween",
+    "type": "uint8_t",
+    "kind": "value"
+   },
+   "8": {
+    "name": "blendFunc",
+    "type": "BlendFunc",
+    "kind": "struct"
+   },
+   "10": {
+    "name": "easingData",
+    "type": "EasingData",
+    "kind": "offset"
+   }
   }
  },
- "NodeTree": {
-  "4": {
-   "name": "classname",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  },
-  "8": {
-   "name": "options",
-   "type": "Options",
-   "kind": "offset"
-  },
-  "10": {
-   "name": "customClassName",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  }
- },
- "Options": {
-  "4": {
-   "name": "data",
-   "type": "Table",
-   "kind": "offset"
-  }
- },
- "WidgetOptions": {
-  "4": {
-   "name": "name",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  },
-  "6": {
-   "name": "actionTag",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "10": {
-   "name": "zOrder",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "12": {
-   "name": "visible",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "14": {
-   "name": "alpha",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "16": {
-   "name": "tag",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "28": {
-   "name": "flipX",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "30": {
-   "name": "flipY",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "32": {
-   "name": "ignoreSize",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "34": {
-   "name": "touchEnabled",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "36": {
-   "name": "frameEvent",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  },
-  "38": {
-   "name": "customProperty",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  },
-  "40": {
-   "name": "callBackType",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  },
-  "42": {
-   "name": "callBackName",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  },
-  "44": {
-   "name": "layoutComponent",
-   "type": "LayoutComponentTable",
-   "kind": "offset"
-  }
- },
- "LayoutComponentTable": {
-  "4": {
-   "name": "positionXPercentEnabled",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "6": {
-   "name": "positionYPercentEnabled",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "8": {
-   "name": "positionXPercent",
-   "type": "float",
-   "kind": "value"
-  },
-  "10": {
-   "name": "positionYPercent",
-   "type": "float",
-   "kind": "value"
-  },
-  "12": {
-   "name": "sizeXPercentEnable",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "14": {
-   "name": "sizeYPercentEnable",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "16": {
-   "name": "sizeXPercent",
-   "type": "float",
-   "kind": "value"
-  },
-  "18": {
-   "name": "sizeYPercent",
-   "type": "float",
-   "kind": "value"
-  },
-  "20": {
-   "name": "stretchHorizontalEnabled",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "22": {
-   "name": "stretchVerticalEnabled",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "24": {
-   "name": "horizontalEdge",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  },
-  "26": {
-   "name": "verticalEdge",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  },
-  "28": {
-   "name": "leftMargin",
-   "type": "float",
-   "kind": "value"
-  },
-  "30": {
-   "name": "rightMargin",
-   "type": "float",
-   "kind": "value"
-  },
-  "32": {
-   "name": "topMargin",
-   "type": "float",
-   "kind": "value"
-  },
-  "34": {
-   "name": "bottomMargin",
-   "type": "float",
-   "kind": "value"
-  }
- },
- "SingleNodeOptions": {
-  "4": {
-   "name": "nodeOptions",
-   "type": "WidgetOptions",
-   "kind": "offset"
-  }
- },
- "SpriteOptions": {
-  "4": {
-   "name": "nodeOptions",
-   "type": "WidgetOptions",
-   "kind": "offset"
-  },
-  "6": {
-   "name": "fileNameData",
-   "type": "ResourceData",
-   "kind": "offset"
-  }
- },
- "ParticleSystemOptions": {
-  "4": {
-   "name": "nodeOptions",
-   "type": "WidgetOptions",
-   "kind": "offset"
-  },
-  "6": {
-   "name": "fileNameData",
-   "type": "ResourceData",
-   "kind": "offset"
-  }
- },
- "GameMapOptions": {
-  "4": {
-   "name": "nodeOptions",
-   "type": "WidgetOptions",
-   "kind": "offset"
-  },
-  "6": {
-   "name": "fileNameData",
-   "type": "ResourceData",
-   "kind": "offset"
-  }
- },
- "ButtonOptions": {
-  "4": {
-   "name": "widgetOptions",
-   "type": "WidgetOptions",
-   "kind": "offset"
-  },
-  "6": {
-   "name": "normalData",
-   "type": "ResourceData",
-   "kind": "offset"
-  },
-  "8": {
-   "name": "pressedData",
-   "type": "ResourceData",
-   "kind": "offset"
-  },
-  "10": {
-   "name": "disabledData",
-   "type": "ResourceData",
-   "kind": "offset"
-  },
-  "12": {
-   "name": "fontResource",
-   "type": "ResourceData",
-   "kind": "offset"
-  },
-  "14": {
-   "name": "text",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  },
-  "16": {
-   "name": "fontName",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  },
-  "18": {
-   "name": "fontSize",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "26": {
-   "name": "scale9Enabled",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "28": {
-   "name": "displaystate",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "30": {
-   "name": "outlineEnabled",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "34": {
-   "name": "outlineSize",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "36": {
-   "name": "shadowEnabled",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "40": {
-   "name": "shadowOffsetX",
-   "type": "float",
-   "kind": "value"
-  },
-  "42": {
-   "name": "shadowOffsetY",
-   "type": "float",
-   "kind": "value"
-  },
-  "44": {
-   "name": "shadowBlurRadius",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "46": {
-   "name": "isLocalized",
-   "type": "uint8_t",
-   "kind": "value"
-  }
- },
- "CheckBoxOptions": {
-  "4": {
-   "name": "widgetOptions",
-   "type": "WidgetOptions",
-   "kind": "offset"
-  },
-  "6": {
-   "name": "backGroundBoxData",
-   "type": "ResourceData",
-   "kind": "offset"
-  },
-  "8": {
-   "name": "backGroundBoxSelectedData",
-   "type": "ResourceData",
-   "kind": "offset"
-  },
-  "10": {
-   "name": "frontCrossData",
-   "type": "ResourceData",
-   "kind": "offset"
-  },
-  "12": {
-   "name": "backGroundBoxDisabledData",
-   "type": "ResourceData",
-   "kind": "offset"
-  },
-  "14": {
-   "name": "frontCrossDisabledData",
-   "type": "ResourceData",
-   "kind": "offset"
-  },
-  "16": {
-   "name": "selectedState",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "18": {
-   "name": "displaystate",
-   "type": "uint8_t",
-   "kind": "value"
-  }
- },
- "ImageViewOptions": {
-  "4": {
-   "name": "widgetOptions",
-   "type": "WidgetOptions",
-   "kind": "offset"
-  },
-  "6": {
-   "name": "fileNameData",
-   "type": "ResourceData",
-   "kind": "offset"
-  },
-  "12": {
-   "name": "scale9Enabled",
-   "type": "uint8_t",
-   "kind": "value"
-  }
- },
- "TextAtlasOptions": {
-  "4": {
-   "name": "widgetOptions",
-   "type": "WidgetOptions",
-   "kind": "offset"
-  },
-  "6": {
-   "name": "charMapFileData",
-   "type": "ResourceData",
-   "kind": "offset"
-  },
-  "8": {
-   "name": "stringValue",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  },
-  "10": {
-   "name": "startCharMap",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  },
-  "12": {
-   "name": "itemWidth",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "14": {
-   "name": "itemHeight",
-   "type": "int32_t",
-   "kind": "value"
-  }
- },
- "TextBMFontOptions": {
-  "4": {
-   "name": "widgetOptions",
-   "type": "WidgetOptions",
-   "kind": "offset"
-  },
-  "6": {
-   "name": "fileNameData",
-   "type": "ResourceData",
-   "kind": "offset"
-  },
-  "8": {
-   "name": "text",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  },
-  "10": {
-   "name": "isLocalized",
-   "type": "uint8_t",
-   "kind": "value"
-  }
- },
- "TextOptions": {
-  "4": {
-   "name": "widgetOptions",
-   "type": "WidgetOptions",
-   "kind": "offset"
-  },
-  "6": {
-   "name": "fontResource",
-   "type": "ResourceData",
-   "kind": "offset"
-  },
-  "8": {
-   "name": "fontName",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  },
-  "10": {
-   "name": "fontSize",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "12": {
-   "name": "text",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  },
-  "14": {
-   "name": "areaWidth",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "16": {
-   "name": "areaHeight",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "18": {
-   "name": "hAlignment",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "20": {
-   "name": "vAlignment",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "22": {
-   "name": "touchScaleEnable",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "24": {
-   "name": "isCustomSize",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "26": {
-   "name": "outlineEnabled",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "30": {
-   "name": "outlineSize",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "32": {
-   "name": "shadowEnabled",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "36": {
-   "name": "shadowOffsetX",
-   "type": "float",
-   "kind": "value"
-  },
-  "38": {
-   "name": "shadowOffsetY",
-   "type": "float",
-   "kind": "value"
-  },
-  "40": {
-   "name": "shadowBlurRadius",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "42": {
-   "name": "isLocalized",
-   "type": "uint8_t",
-   "kind": "value"
-  }
- },
- "TextFieldOptions": {
-  "4": {
-   "name": "widgetOptions",
-   "type": "WidgetOptions",
-   "kind": "offset"
-  },
-  "6": {
-   "name": "fontResource",
-   "type": "ResourceData",
-   "kind": "offset"
-  },
-  "8": {
-   "name": "fontName",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  },
-  "10": {
-   "name": "fontSize",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "12": {
-   "name": "text",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  },
-  "14": {
-   "name": "placeHolder",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  },
-  "16": {
-   "name": "passwordEnabled",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "18": {
-   "name": "passwordStyleText",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  },
-  "20": {
-   "name": "maxLengthEnabled",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "22": {
-   "name": "maxLength",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "24": {
-   "name": "areaWidth",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "26": {
-   "name": "areaHeight",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "28": {
-   "name": "isCustomSize",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "30": {
-   "name": "isLocalized",
-   "type": "uint8_t",
-   "kind": "value"
-  }
- },
- "LoadingBarOptions": {
-  "4": {
-   "name": "widgetOptions",
-   "type": "WidgetOptions",
-   "kind": "offset"
-  },
-  "6": {
-   "name": "textureData",
-   "type": "ResourceData",
-   "kind": "offset"
-  },
-  "8": {
-   "name": "percent",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "10": {
-   "name": "direction",
-   "type": "int32_t",
-   "kind": "value"
-  }
- },
- "SliderOptions": {
-  "4": {
-   "name": "widgetOptions",
-   "type": "WidgetOptions",
-   "kind": "offset"
-  },
-  "6": {
-   "name": "barFileNameData",
-   "type": "ResourceData",
-   "kind": "offset"
-  },
-  "8": {
-   "name": "ballNormalData",
-   "type": "ResourceData",
-   "kind": "offset"
-  },
-  "10": {
-   "name": "ballPressedData",
-   "type": "ResourceData",
-   "kind": "offset"
-  },
-  "12": {
-   "name": "ballDisabledData",
-   "type": "ResourceData",
-   "kind": "offset"
-  },
-  "14": {
-   "name": "progressBarData",
-   "type": "ResourceData",
-   "kind": "offset"
-  },
-  "16": {
-   "name": "percent",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "18": {
-   "name": "displaystate",
-   "type": "uint8_t",
-   "kind": "value"
-  }
- },
- "PanelOptions": {
-  "4": {
-   "name": "widgetOptions",
-   "type": "WidgetOptions",
-   "kind": "offset"
-  },
-  "6": {
-   "name": "backGroundImageData",
-   "type": "ResourceData",
-   "kind": "offset"
-  },
-  "8": {
-   "name": "clipEnabled",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "16": {
-   "name": "colorType",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "18": {
-   "name": "bgColorOpacity",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "26": {
-   "name": "backGroundScale9Enabled",
-   "type": "uint8_t",
-   "kind": "value"
-  }
- },
- "ScrollViewOptions": {
-  "4": {
-   "name": "widgetOptions",
-   "type": "WidgetOptions",
-   "kind": "offset"
-  },
-  "6": {
-   "name": "backGroundImageData",
-   "type": "ResourceData",
-   "kind": "offset"
-  },
-  "8": {
-   "name": "clipEnabled",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "16": {
-   "name": "colorType",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "18": {
-   "name": "bgColorOpacity",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "26": {
-   "name": "backGroundScale9Enabled",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "30": {
-   "name": "direction",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "32": {
-   "name": "bounceEnabled",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "34": {
-   "name": "scrollbarEnabeld",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "36": {
-   "name": "scrollbarAutoHide",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "38": {
-   "name": "scrollbarAutoHideTime",
-   "type": "float",
-   "kind": "value"
-  }
- },
- "PageViewOptions": {
-  "4": {
-   "name": "widgetOptions",
-   "type": "WidgetOptions",
-   "kind": "offset"
-  },
-  "6": {
-   "name": "backGroundImageData",
-   "type": "ResourceData",
-   "kind": "offset"
-  },
-  "8": {
-   "name": "clipEnabled",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "16": {
-   "name": "colorType",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "18": {
-   "name": "bgColorOpacity",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "26": {
-   "name": "backGroundScale9Enabled",
-   "type": "uint8_t",
-   "kind": "value"
-  }
- },
- "ListViewOptions": {
-  "4": {
-   "name": "widgetOptions",
-   "type": "WidgetOptions",
-   "kind": "offset"
-  },
-  "6": {
-   "name": "backGroundImageData",
-   "type": "ResourceData",
-   "kind": "offset"
-  },
-  "8": {
-   "name": "clipEnabled",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "16": {
-   "name": "colorType",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "18": {
-   "name": "bgColorOpacity",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "26": {
-   "name": "backGroundScale9Enabled",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "30": {
-   "name": "direction",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "32": {
-   "name": "bounceEnabled",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "34": {
-   "name": "itemMargin",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "36": {
-   "name": "directionType",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  },
-  "38": {
-   "name": "horizontalType",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  },
-  "40": {
-   "name": "verticalType",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  }
- },
- "ProjectNodeOptions": {
-  "4": {
-   "name": "nodeOptions",
-   "type": "WidgetOptions",
-   "kind": "offset"
-  },
-  "6": {
-   "name": "fileName",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  },
-  "8": {
-   "name": "innerActionSpeed",
-   "type": "float",
-   "kind": "value"
-  }
- },
- "ComponentOptions": {
-  "4": {
-   "name": "nodeOptions",
-   "type": "WidgetOptions",
-   "kind": "offset"
-  },
-  "6": {
-   "name": "type",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  },
-  "8": {
-   "name": "comAudioOptions",
-   "type": "ComAudioOptions",
-   "kind": "offset"
-  }
- },
- "ComAudioOptions": {
-  "4": {
-   "name": "nodeOptions",
-   "type": "WidgetOptions",
-   "kind": "offset"
-  },
-  "6": {
-   "name": "name",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  },
-  "8": {
-   "name": "enabled",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "10": {
-   "name": "loop",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "12": {
-   "name": "volume",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "14": {
-   "name": "fileNameData",
-   "type": "ResourceData",
-   "kind": "offset"
-  }
- },
- "AnimationInfo": {
-  "4": {
-   "name": "name",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  },
-  "6": {
-   "name": "startIndex",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "8": {
-   "name": "endIndex",
-   "type": "int32_t",
-   "kind": "value"
-  }
- },
- "NodeAction": {
-  "4": {
-   "name": "duration",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "6": {
-   "name": "speed",
-   "type": "float",
-   "kind": "value"
-  },
-  "10": {
-   "name": "currentAnimationName",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  }
- },
- "TimeLine": {
-  "4": {
-   "name": "property",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  },
-  "6": {
-   "name": "actionTag",
-   "type": "int32_t",
-   "kind": "value"
-  }
- },
- "Frame": {
-  "4": {
-   "name": "pointFrame",
-   "type": "PointFrame",
-   "kind": "offset"
-  },
-  "6": {
-   "name": "scaleFrame",
-   "type": "ScaleFrame",
-   "kind": "offset"
-  },
-  "8": {
-   "name": "colorFrame",
-   "type": "ColorFrame",
-   "kind": "offset"
-  },
-  "10": {
-   "name": "textureFrame",
-   "type": "TextureFrame",
-   "kind": "offset"
-  },
-  "12": {
-   "name": "eventFrame",
-   "type": "EventFrame",
-   "kind": "offset"
-  },
-  "14": {
-   "name": "intFrame",
-   "type": "IntFrame",
-   "kind": "offset"
-  },
-  "16": {
-   "name": "boolFrame",
-   "type": "BoolFrame",
-   "kind": "offset"
-  },
-  "18": {
-   "name": "innerActionFrame",
-   "type": "InnerActionFrame",
-   "kind": "offset"
-  },
-  "20": {
-   "name": "blendFrame",
-   "type": "BlendFrame",
-   "kind": "offset"
-  }
- },
- "PointFrame": {
-  "4": {
-   "name": "frameIndex",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "6": {
-   "name": "tween",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "10": {
-   "name": "easingData",
-   "type": "EasingData",
-   "kind": "offset"
-  }
- },
- "ScaleFrame": {
-  "4": {
-   "name": "frameIndex",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "6": {
-   "name": "tween",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "10": {
-   "name": "easingData",
-   "type": "EasingData",
-   "kind": "offset"
-  }
- },
- "ColorFrame": {
-  "4": {
-   "name": "frameIndex",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "6": {
-   "name": "tween",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "10": {
-   "name": "easingData",
-   "type": "EasingData",
-   "kind": "offset"
-  }
- },
- "TextureFrame": {
-  "4": {
-   "name": "frameIndex",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "6": {
-   "name": "tween",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "8": {
-   "name": "textureFile",
-   "type": "ResourceData",
-   "kind": "offset"
-  },
-  "10": {
-   "name": "easingData",
-   "type": "EasingData",
-   "kind": "offset"
-  }
- },
- "EventFrame": {
-  "4": {
-   "name": "frameIndex",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "6": {
-   "name": "tween",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "8": {
-   "name": "value",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  },
-  "10": {
-   "name": "easingData",
-   "type": "EasingData",
-   "kind": "offset"
-  }
- },
- "IntFrame": {
-  "4": {
-   "name": "frameIndex",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "6": {
-   "name": "tween",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "8": {
-   "name": "value",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "10": {
-   "name": "easingData",
-   "type": "EasingData",
-   "kind": "offset"
-  }
- },
- "BoolFrame": {
-  "4": {
-   "name": "frameIndex",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "6": {
-   "name": "tween",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "8": {
-   "name": "value",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "10": {
-   "name": "easingData",
-   "type": "EasingData",
-   "kind": "offset"
-  }
- },
- "InnerActionFrame": {
-  "4": {
-   "name": "frameIndex",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "6": {
-   "name": "tween",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "8": {
-   "name": "innerActionType",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "10": {
-   "name": "currentAniamtionName",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  },
-  "12": {
-   "name": "singleFrameIndex",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "14": {
-   "name": "easingData",
-   "type": "EasingData",
-   "kind": "offset"
-  }
- },
- "EasingData": {
-  "4": {
-   "name": "type",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "6": {
-   "name": "points",
-   "type": "flatbuffers::Vector<const Position *>",
-   "kind": "offset"
-  }
- },
- "ResourceData": {
-  "4": {
-   "name": "path",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  },
-  "6": {
-   "name": "plistFile",
-   "type": "flatbuffers::String",
-   "kind": "offset"
-  },
-  "8": {
-   "name": "resourceType",
-   "type": "int32_t",
-   "kind": "value"
-  }
- },
- "BlendFrame": {
-  "4": {
-   "name": "frameIndex",
-   "type": "int32_t",
-   "kind": "value"
-  },
-  "6": {
-   "name": "tween",
-   "type": "uint8_t",
-   "kind": "value"
-  },
-  "10": {
-   "name": "easingData",
-   "type": "EasingData",
-   "kind": "offset"
-  }
+ "structs": {
+  "RotationSkew": [
+   "float",
+   "float"
+  ],
+  "Position": [
+   "float",
+   "float"
+  ],
+  "Scale": [
+   "float",
+   "float"
+  ],
+  "AnchorPoint": [
+   "float",
+   "float"
+  ],
+  "Color": [
+   "uint8_t",
+   "uint8_t",
+   "uint8_t",
+   "uint8_t"
+  ],
+  "ColorVector": [
+   "float",
+   "float"
+  ],
+  "FlatSize": [
+   "float",
+   "float"
+  ],
+  "CapInsets": [
+   "float",
+   "float",
+   "float",
+   "float"
+  ],
+  "BlendFunc": [
+   "int32_t",
+   "int32_t"
+  ]
  }
 }
