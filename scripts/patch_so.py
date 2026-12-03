@@ -270,14 +270,31 @@ def main():
     data[0x847A28:0x847A2C] = bytes.fromhex("8fffff17")
     print(f"P1  0x847a28 -> {dis(0x847A28)}")
 
-    # P3
-    for va, new, orig in ((0x59F1D1, HOST_GAME, b"arcapi-v4.lowiro.com"),
-                          (0x5719A0, HOST_AUTH, b"auth-v2.lowiro.com")):
+    # P3 host: 16-byte rodata chunk + BAKED MOV immediates (last 4/2 chars!)
+    for va, new, orig in ((0x59F1D1, HOST_GAME[:16], b"arcapi-v4.lowiro"),
+                          (0x5719A0, HOST_AUTH[:16], b"auth-v2.lowiro.c")):
         assert len(new) == len(orig)
         cur = bytes(data[va:va + len(orig)])
         assert cur == orig, f"P3 mismatch at 0x{va:x}: {cur[:20]!r}"
         data[va:va + len(new)] = new
         print(f"P3  0x{va:x}: {orig.decode()} -> {new.decode()}")
+
+    def movz(rd, imm):
+        return 0x52800000 | (imm << 5) | rd
+
+    def movk16(rd, imm):
+        return 0x72A00000 | (imm << 5) | rd
+
+    tail_patches = [
+        (0x89EBC8, movz(9, 0x632E), movz(9, 0x742E)),      # game tail '.c' -> '.t'
+        (0x89EBCC, movk16(9, 0x6D6F), movk16(9, 0x706F)),   # 'om' -> 'op'
+        (0x89EE98, movz(9, 0x6D6F), movz(9, 0x706F)),       # auth tail 'om' -> 'op'
+    ]
+    for va, expect, new in tail_patches:
+        cur = struct.unpack_from("<I", data, va)[0]
+        assert cur == expect, f"P3-tail mismatch at 0x{va:x}: {cur:08x} != {expect:08x}"
+        struct.pack_into("<I", data, va, new)
+        print(f"P3t 0x{va:x}: {expect:08x} -> {new:08x}")
 
     # shared data area
     assert bytes(data[DONOR:DONOR + 12]) == b"compiler: aa", bytes(data[DONOR:DONOR + 12])
