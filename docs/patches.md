@@ -62,6 +62,11 @@ android:requestLegacyExternalStorage="true"
 5. ⚠️ fgets 参数序：x0=buf, x1=n, x2=FILE*（弄反直接 SIGSEGV）。
 6. ⚠️ 雷电/模拟器 UI 输入通道：Cocos TextField 只接受"粘贴"级输入（type 动作=一次粘贴），
    adb input text / 键盘事件均无效；且粘贴内容=安卓侧剪贴板快照，宿主 Set-Clipboard 不同步。
+7. ⚠️ **104 错误来源判定法**：官方服务器与私服都可能返回 104（"用户名或密码错误"），
+   游戏还可能**缓存 104 本地重复显示**（CF 隧道实时日志显示点击零流量）。
+   判定登录请求是否真的发出，必须用 **CF 隧道实时日志**（隧道详情→实时日志）或服务器 docker logs 双向对照。
+8. ✅ host 等长改写已生效（"无法连接至服务器"(3) 变为可连接——错误 3 = 连接失败即 host 未解析）；
+   arcaea-api / arc-auth 双主机经 CF 隧道 health 200 已验证。
 
 ## P4 TLS pinning（待做，预期低成本）
 
