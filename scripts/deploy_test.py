@@ -1,44 +1,51 @@
-"""Deploy ArcaeaShell.apk to LDPlayer and launch + capture logs."""
+"""E2E v2: install (fresh), launch with retry, screenshot-ready state, then manual/UI login test."""
 import subprocess
 import sys
 import time
 
 ADB = r"C:\leidian\LDPlayer9\adb.exe"
 APK = r"F:\Arcaea crack\ArcaeaShell.apk"
-PKG = "moe.low.arc"
-ACT = "moe.low.arc/low.moe.AppActivity"
 
 
-def sh(*args, timeout=300):
-    r = subprocess.run([ADB] + list(args), capture_output=True, text=True, timeout=timeout)
-    return r.stdout + r.stderr
+def sh(*a, timeout=900):
+    r = subprocess.run([ADB] + list(a), capture_output=True, text=True, timeout=timeout,
+                       encoding="utf-8", errors="replace")
+    return (r.stdout or "") + (r.stderr or "")
+
+
+def alive():
+    return "moe.low.arc" in sh("shell", "ps")
 
 
 def main():
-    print(sh("logcat", "-c"))
-    print(sh("push", APK, "/data/local/tmp/arc.apk", timeout=900).strip().splitlines()[-1])
-    out = sh("shell", "pm", "install", "-r", "-g", "/data/local/tmp/arc.apk", timeout=900)
-    print(out.strip())
+    print("[1] fresh uninstall + push + install")
+    print("   ", sh("shell", "pm", "uninstall", "moe.low.arc").strip())
+    print("   ", sh("push", APK, "/data/local/tmp/arc.apk").strip().splitlines()[-1])
+    out = sh("shell", "pm", "install", "-r", "-g", "/data/local/tmp/arc.apk")
+    print("   ", out.strip())
     if "Success" not in out:
-        print("INSTALL FAILED"); sys.exit(1)
-    sh("shell", "rm", "-f", "/data/local/tmp/arc.apk")
+        return print("INSTALL FAILED")
 
-    print("launching...")
-    print(sh("shell", "am", "start", "-n", ACT).strip())
-    for i in range(6):
-        time.sleep(10)
-        ps = sh("shell", "ps")
-        alive = PKG in ps
-        print(f"[{(i+1)*10}s] process alive: {alive}")
-        if not alive:
+    sh("shell", "mkdir", "-p", "/sdcard/ArcaeaData")
+    sh("push", r"F:\Arcaea crack\server.txt", "/sdcard/ArcaeaData/server.txt")
+
+    for attempt in (1, 2, 3):
+        print(f"[2] launch attempt {attempt}")
+        sh("logcat", "-c")
+        sh("shell", "am", "force-stop", "moe.low.arc")
+        time.sleep(2)
+        sh("shell", "am", "start", "-n", "moe.low.arc/low.moe.AppActivity")
+        time.sleep(25)
+        a = alive()
+        crash = sh("logcat", "-b", "crash", "-d", timeout=60)
+        print(f"    alive={a}  crash_lines={len(crash.splitlines())}")
+        if a and len(crash.splitlines()) < 5:
+            print("    -> STABLE, ready for UI test")
             break
+        print("    crash tail:", crash[-300:].replace("\n", " | "))
 
-    print("\n--- crash buffer ---")
-    print(sh("logcat", "-b", "crash", "-d", timeout=60)[-3000:])
-    print("\n--- game log tail ---")
-    log = sh("logcat", "-d", timeout=60)
-    lines = [l for l in log.splitlines() if "low.arc" in l or "libc" in l or "FATAL" in l]
-    print("\n".join(lines[-40:]))
+    print("[3] final state: process alive =", alive())
+    print("READY FOR MANUAL LOGIN UI TEST")
 
 
 if __name__ == "__main__":

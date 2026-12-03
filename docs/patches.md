@@ -34,23 +34,34 @@ APKEditor 解码 AndroidManifest.xml 后加：
 android:requestLegacyExternalStorage="true"
 ```
 
-## P3 服务器地址运行时覆盖（待做）
+## P3 服务器地址覆盖（进行中，两阶段）
 
-**请求咽喉**：`sub_1751960`（0x1751960，~0xC0 字节）= `concat(base_string, endpoint_cstr)`，
-全客户端端点拼接都过它（如调用点 0xa3af8c 传入 "auth/login"）。
+**阶段一（已出包）：host 常量等长改写**
+- 0x59f1d1 `arcapi-v4.lowiro.com`(20字符) → `arcaea-api.tipb5.top`
+- 0x5719a0 `auth-v2.lowiro.com`(18字符) → `arc-auth.tipb5.top`
+- 原理：SSO size 字节是编译期按串长算死的 → **新 host 必须与原串等长**；
+  改写后 host/SNI/证书验证/pin-map key 全部自然跟随（自定义 host 无 pin 条目 → 直接放行）。
+- CF 隧道需挂两条主机名（arcaea-api / arc-auth → 同一私服）。
 
-**方案**：
-1. 新建代码洞（借用死函数，如 `StartScene::showTesterLoginOrTooEarly` 本体），
-   逻辑：读 `/sdcard/ArcaeaData/server.txt`（一次）得 override（如 `https://arcaea.tipb5.top`），
-   非空则在 `sub_1751960` 入口把 x0（base）替换为 override 的 std::string*；
-2. 用 keystone 汇编注入，入口 8 字节 `B cave` 跳板，洞尾跳回 0x1751964；
-3. UI：克隆 Login.csb 的 username_field 节点为 server_field（flatbuffer 重写），
-   或运行时在 `sub_AE6F34`（登录框构建，0xae6f34）尾部注入创建 TextField；
-   确认按钮回调里读 server_field 文本写入 server.txt。
-   已知控件访问模式：`vfunc+528(getChildByName)`、`sub_1827A68`(占位文本)、`sub_113DC94`(设文本)。
+**阶段二（待做）：UI 服务器地址行 + 动态覆盖**
+- CSB 克隆 username_field 为 server_field（flatbuffer 重写）或运行时注入创建 TextField；
+  确认按钮回调读 server_field 文本写 /sdcard/ArcaeaData/server.txt
+- 动态 host：hook 配置构造器的字符串拷贝点（0x89ebd0 / 0x89ee9c 附近内联 ldp/str q 拷贝），
+  改调用洞函数从 server.txt 读值填充 SSO buffer（无值回落常量）。
+- 已知控件访问模式：`vfunc+528(getChildByName)`、`sub_1827A68`(占位文本)、`sub_113DC94`(设文本)。
 
-**备用简化**：无 UI 前可先把 override 默认值硬编到洞里（固定指向自己的服务器），
-UI 行后续补——先跑通连通性。
+**失败经验（勿重蹈）**：
+1. ❌ concat 钩（sub_1751960 = base+endpoint 通用拼接器）——对 auth/login 的 URL 构造无效
+   （a2 base 形态既不含 "lowiro" 也不含 "://"，URL 拼接另有路径）。
+2. ❌ ELF 手术（PT_NOTE→LOAD / PHDR 重排 / 追加段）——雷电 ARM 转译层（libnb/houdini）拒绝加载，
+   报 "Could not find 'libandroid.so'... only found: []"（AppActivity.onCreate 包装的 UnsatisfiedLinkError）。
+   **代码洞只能放在既有 RX 段内**（本工程用 0x4b3c28 的 compiler-credits 死字符串区）。
+3. ❌ NOP 掉 exit(0)——相邻冷路径是 `bl __stack_chk_fail`，跌进去 abort（"stack corruption"）。
+   正确做法：`B` 到正常收尾（0x847864）。
+4. ⚠️ keystone ARM64 不认 `;` 开头的注释行（当指令解析报 KS_ERR_ASM_INVALIDOPERAND）——汇编前过滤注释。
+5. ⚠️ fgets 参数序：x0=buf, x1=n, x2=FILE*（弄反直接 SIGSEGV）。
+6. ⚠️ 雷电/模拟器 UI 输入通道：Cocos TextField 只接受"粘贴"级输入（type 动作=一次粘贴），
+   adb input text / 键盘事件均无效；且粘贴内容=安卓侧剪贴板快照，宿主 Set-Clipboard 不同步。
 
 ## P4 TLS pinning（待做，预期低成本）
 
