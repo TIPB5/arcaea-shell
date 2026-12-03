@@ -77,13 +77,27 @@ android:requestLegacyExternalStorage="true"
 pin 表按 host 键控（map at `xmmword_1C708E0` 等）→ **自定义 host 应无 pin 条目，
 大概率直接跳过校验**。若实测仍拒绝，回退方案：找 pin 比较函数 NOP。
 
-## P5 ArcaeaData 重定向（待做）
+## P5 ArcaeaData 资源外置（P5a 已出包，待真机验证）
 
-目标：`/storage/emulated/0/ArcaeaData/`（Android 9 上即 /sdcard/ArcaeaData）作为
-**最高优先搜索路径**：songs/songlist、packlist、unlocks、歌曲资源均可外置覆盖
-（配合 P1 即"实时更新曲库"的客户端侧实现）。
-方案：cocos `FileUtils` 搜索路径向量前插（找 `FileUtilsAndroid` 初始化/`setSearchPaths`，
-参考字符串 `getCocos2dxWritablePath` 0x5794f4 的 xref 链），或钩 `fullPathForFilename`。
+**P5a 文件内容加载钩（已实现）**：
+- 目标：`sub_1A581B0`（0x1a581b0）= 文件内容加载器虚函数（208 字节单例 vtable `off_1B42740`+0x28，
+  经 .rela.dyn 的 R_AARCH64_RELATIVE 重定位解析：文件里 vtable 是空槽，addend 即目标 VA）。
+  签名：`void f(std::string* ret@x8, this* x0, filename* x1)`。
+- 代码洞（0x4b3c68，compiler-credits 死字符串区）：拼 `/sdcard/ArcaeaData/<filename>` →
+  存在则整文件读入并按 libc++ SSO/堆布局构造 ret 字符串后直接返回；不存在/失败则还原现场跳回
+  0x1a581b4（补跑原函数序言 `sub sp,#0x40`）。
+- 覆盖：songs/songlist|packlist|unlocks、*.aff 谱面、一切走该加载器的文本资源。
+  **自制谱结构**：`/sdcard/ArcaeaData/songs/<songid>/`（aff/音频）+ `/sdcard/ArcaeaData/songs/songlist` 等。
+- ⚠️ **未覆盖**：FMOD 音频/贴图的路径解析走 FileUtils（另一层），P5b 待做：
+  hook `FileUtils::fullPathForFilename` 虚函数（同一单例 vtable 里，索引待定），
+  让 `/sdcard/ArcaeaData/` 作为第一搜索根。P5a+P5b 齐了才算自制谱完整支持（音频+谱面）。
+
+## P6 armeabi-v7a 32 位补丁（调研中，降级为待办）
+
+- MD5 期望值常量已定位（0x3f9664 / 0x41cbfe），指针存于数据段全局（0x11a7968/0x11a7970），
+  另发现 {ptr,len=0x17} 静态表（0x157d90 起）疑似序列化字段登记表。
+- 32 位常量引用组织与 arm64 不同（非 adrp+add/ldr q 模式），literal-pool 扫描未命中，
+  校验函数结构未定位。arm64 已覆盖雷电（x86_64 走 arm64 转译），此项继续降级。
 
 ## 其他逆向笔记
 
