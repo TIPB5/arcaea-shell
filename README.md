@@ -49,6 +49,10 @@ adb install ArcaeaShell.apk
 ```
 文件存在即优先于 APK 内置；不存在则原样读内置（P5a+P5b 双钩实现）。
 
+**一键验收**：`python scripts/make_arcaeadata_test.py` 生成 `test_arcaeadata/`，
+`adb push test_arcaeadata /sdcard/ArcaeaData/` 后启动游戏——曲库里第一首标题变成
+`ARCAEADATA-OK` 即外置生效；删掉该文件即还原。
+
 ## 工具依赖
 
 Python 3.10+（capstone、keystone-engine）、JDK 17、APKEditor.jar、
