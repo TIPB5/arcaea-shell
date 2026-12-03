@@ -28,6 +28,7 @@ PLT = {
     "fclose": 0x1AF47B0,
     "fgets":  0x1AF5DA0,
     "fread":  0x1AF4800,
+    "fwrite": 0x1AF47E0,
     "fseek":  0x1AF4C90,
     "ftell":  0x1AF4E30,
     "malloc": 0x1AF4280,
@@ -45,6 +46,15 @@ GAME_BLK, GAME_SLOT, GAME_SKIP = 0x89EBB8, 0x1B8, 0x89EBE8
 AUTH_BLK, AUTH_SLOT, AUTH_SKIP = 0x89EE88, 0x1A0, 0x89EEB4
 GAME_PASS_ADRP, AUTH_PASS_ADRP = 0x59F000, 0x571000
 DONOR2 = 0x4C7874          # RTTI lambda type-name string (419B, dead at runtime)
+DONOR3 = 0x508FFA          # '@' padding run (410B) - P3e save-server caves
+D3_A = (DONOR3 + 0x33) & ~3    # cave_a (aligned code entry)
+D3_B = D3_A + 0x80             # cave_b
+G_SLOT = 0x1C8ACA0         # unused global std::string ("HelloWorld" slot) = server_field widget ptr
+GETSTR = 0x10174EC         # std::string *getString(widget) helper (in-tree)
+FETCH_BLD = 0xAE77F8       # builder: blr x8 = getChildByName("confirm_button")
+FETCH_BLD_CONT = 0xAE77FC
+HANDLER = 0xEC2500         # confirm click handler (closure in x0)
+HANDLER_CONT = 0xEC2504
 
 DONOR = 0x4B3C28
 CAVE_VA = DONOR + 0x40
@@ -393,6 +403,98 @@ L_z:
     return bytes(blob)
 
 
+def build_cave4():
+    """P3e: capture server_field widget at dialog build (cave_a) and persist its text
+    to /sdcard/ArcaeaData/server.txt on confirm click (cave_b). DONOR3 layout:
+    [0x00]"server_field" [0x10]path [0x30]cave_a [0x80]cave_b"""
+    base = DONOR3
+    A_A = D3_A
+    A_B = D3_B
+    cave_a = f"""
+    sub sp, sp, #0x40
+    str x30, [sp, #0x30]
+    blr x8
+    str x0, [sp]
+    {adrp_add('x9', base)}
+    ldr x10, [x9]
+    str x10, [sp, #9]
+    ldr x10, [x9, #8]
+    str x10, [sp, #0x11]
+    mov w10, #24
+    strb w10, [sp, #8]
+    strb wzr, [sp, #21]
+    ldr x8, [x20]
+    ldr x8, [x8, #0x210]
+    add x1, sp, #8
+    mov x0, x20
+    blr x8
+    {adrp_add('x11', G_SLOT)}
+    str x0, [x11]
+    ldr x0, [sp]
+    ldr x30, [sp, #0x30]
+    add sp, sp, #0x40
+    b {FETCH_BLD_CONT:#x}
+"""
+    cave_b = f"""
+    sub sp, sp, #0x120
+    stp x0, x30, [sp]
+    {adrp_add('x11', G_SLOT)}
+    ldr x2, [x11]
+    cbz x2, B_pass
+    mov x0, x2
+    bl {GETSTR:#x}
+    ldrb w9, [x0]
+    tbnz w9, #0, B_long
+    lsr x10, x9, #1
+    add x3, x0, #1
+    b B_got
+B_long:
+    ldr x10, [x0, #8]
+    ldr x3, [x0, #16]
+B_got:
+    cbz x10, B_pass
+    cmp x10, #22
+    b.hi B_pass
+    str x10, [sp, #0x18]
+    add x0, sp, #0x20
+    mov x1, x3
+    add x2, x10, #1
+    bl {PLT['memcpy']:#x}
+    {adrp_add('x0', base + 0x10)}
+    mov w1, #0x77
+    bl {PLT['fopen']:#x}
+    cbz x0, B_pass
+    str x0, [sp, #0x28]
+    mov x3, x0
+    add x0, sp, #0x20
+    mov x1, #1
+    ldr x2, [sp, #0x18]
+    bl {PLT['fwrite']:#x}
+    ldr x0, [sp, #0x28]
+    bl {PLT['fclose']:#x}
+B_pass:
+    ldp x0, x30, [sp]
+    add sp, sp, #0x120
+    sub sp, sp, #0xc0
+    b {HANDLER_CONT:#x}
+"""
+    ks = Ks(KS_ARCH_ARM64, KS_MODE_LITTLE_ENDIAN)
+    blob = bytearray(0x30)
+    blob[0:13] = b"server_field\x00"
+    blob[0x10:0x2F] = b"/sdcard/ArcaeaData/server.txt\x00"
+    for addr, text, budget, name in ((A_A, cave_a, 0x80, "cave_a"), (A_B, cave_b, 0xE6, "cave_b")):
+        code, _ = ks.asm("\n".join(l for l in text.splitlines() if not l.strip().startswith(";")),
+                         addr=addr)
+        code = bytes(code)
+        assert len(code) <= budget, f"{name}: {len(code)} > {budget}"
+        print(f"    cave4.{name}: {len(code)}B @0x{addr:x} (budget {budget})")
+        off = addr - base
+        blob += b"\x00" * max(0, off - len(blob))
+        blob[off:off + len(code)] = code
+    assert len(blob) <= 410, f"cave4 total {len(blob)} > 410"
+    return bytes(blob)
+
+
 def main():
     data = bytearray(open(SRC, "rb").read())
     md = Cs(CS_ARCH_ARM64, CS_MODE_ARM)
@@ -468,6 +570,19 @@ def main():
         old = struct.unpack_from("<I", data, blk)[0]
         struct.pack_into("<I", data, blk, insn)
         print(f"{name} 0x{blk:x}: {old:08x} -> {insn:08x}")
+
+    # P3e save-server caves (DONOR3) + builder/handler hooks
+    assert data[DONOR3:DONOR3 + 8] == b"@" * 8, bytes(data[DONOR3:DONOR3 + 8])
+    c4 = build_cave4()
+    data[DONOR3:DONOR3 + len(c4)] = c4
+    print(f"P3e cave4: {len(c4)} bytes at 0x{DONOR3:x}")
+    for name, fn, cava in (("P3e build-hook", FETCH_BLD, D3_A),
+                           ("P3e handler-hook", HANDLER, D3_B)):
+        delta = (cava - fn) // 4
+        insn = 0x14000000 | (delta & 0x3FFFFFF)
+        old = struct.unpack_from("<I", data, fn)[0]
+        struct.pack_into("<I", data, fn, insn)
+        print(f"{name} 0x{fn:x}: {old:08x} -> {insn:08x}")
 
     print("file size unchanged:", len(data))
     os.makedirs(os.path.dirname(DST), exist_ok=True)
