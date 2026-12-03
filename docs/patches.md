@@ -96,12 +96,17 @@ pin 表按 host 键控（map at `xmmword_1C708E0` 等）→ **自定义 host 应
   否则原逻辑。**音频（FMOD）/贴图/一切走此解析器的资源全部覆盖**——自制谱完整支持（音频+谱面）。
   注：vfunc31（+248）会对路径二次变换，实测若有异常再补钩。
 
-## P6 armeabi-v7a 32 位补丁（调研中，降级为待办）
+## P6 armeabi-v7a 32 位补丁（调研归档，封盘）
 
-- MD5 期望值常量已定位（0x3f9664 / 0x41cbfe），指针存于数据段全局（0x11a7968/0x11a7970），
-  另发现 {ptr,len=0x17} 静态表（0x157d90 起）疑似序列化字段登记表。
-- 32 位常量引用组织与 arm64 不同（非 adrp+add/ldr q 模式），literal-pool 扫描未命中，
-  校验函数结构未定位。arm64 已覆盖雷电（x86_64 走 arm64 转译），此项继续降级。
+- ✅ 已定位：MD5 期望常量 0x3f9664/0x41cbfe，其指针全局 0x11a7968/0x11a7970（经 .rel.dyn
+  R_ARM_RELATIVE 原位 addend）；ELF32 头字段偏移注意：e_shoff@32、e_shentsize@46、
+  e_shnum@48、e_shstrndx@50（与 ELF64 不同！）。
+- ❌ 未解：三个 songs/* 字符串（0x3e6f0b 等）的代码引用机制——非字面池、非 movw/movt、
+  非原位 addend；`.rel.dyn` 是 REL 型（无显式 addend）；PLT 槽位公式未验实。
+- **封盘理由**：目标设备全部 arm64（雷电走 arm64 转译；主流真机 arm64），
+  32 位仅影响 Android ≤8 的老设备；继续投入边际价值低。
+  恢复研究的入口：从 v7a 的 `bl exit` 行为学定位（exit@plt 槽位待用 GOT 反查法确认）
+  或用 IDA 直接加载 v7a 副本分析。
 
 ## 其他逆向笔记
 
