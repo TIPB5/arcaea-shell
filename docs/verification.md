@@ -25,13 +25,13 @@
 
 | 项 | 证据 | 状态 |
 |---|---|---|
-| 账户（用户名密码注册登录） | 注册/登录/token 实测（HTTP 200） | ✅ |
-| 成绩存档 | 51 端点全实现；score/token→score/song 两段式 + submission_hash | ✅（协议冒烟 74 项过） |
-| PTT best30+recent10 | `app/ptt.py` 新公式 (Σbest30+Σrecent10)/40 基准 + 单曲三段式 | ✅ |
-| 排行榜 | /rank 按 PTT 排序、分页 | ✅ |
-| 曲库实时更新 | `data/baseline/*.json` + 管理后台条目合并下发，重启即生效 | ✅ |
-| Web 管理 UI | `/admin/`（用户/排行榜/曲库/上传），admin 引导自举 | ✅ |
-| 公网可用 | `https://arcaea.tipb5.top` + arcaea-api / arc-auth 双主机 health 200 | ✅ |
+| 账户（用户名密码注册登录） | 公网验收 suite：register + basic-auth + 邮箱标识符登录全过 | ✅ |
+| 成绩存档 | 云存档双向实测（写 2 组→读 11 组回传）；score 两段式 + submission_hash 冒烟过 | ✅ |
+| PTT best30+recent10 | 目标公式为默认；数值实证 computed=expected（scripts/verify_ptt.py） | ✅ |
+| 排行榜 | /score/song/me（我的窗口）+ /score/song（榜单）实测 200 | ✅ |
+| 曲库实时更新 | 公网 songlist 570 首 + bundle 64 包 + baseline/后台合并机制 | ✅ |
+| Web 管理 UI | /admin/ 实测 200 | ✅ |
+| 公网可用 | `scripts/acceptance.py` 公网全链路 **11/11 PASS** | ✅ |
 
 ## ④ 宝塔 Docker + CF 隧道
 
