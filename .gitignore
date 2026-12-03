@@ -1,0 +1,5 @@
+tools/
+apk_extracted/
+apk_decoded/
+*.apk
+*.i64
