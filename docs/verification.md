@@ -51,5 +51,11 @@
 ## 剩余项
 
 1. **真机验收**（等用户操作）：六补丁包登录联测 + ArcaeaData 实测 + server_field 行视觉确认
-2. **服务器部署**（等用户一条命令）：全解锁生效
+   - ✅ 已完成（2026-12-04 只读 adb 验证）：最终构建（P1+P3+P3d+P5a+P5b+P3e+CSB）部署雷电并
+     **零崩溃启动至标题画面**（期间 P3d/P5b 通过路径大量执行无异常）；server.txt（arcaea.tipb5.top）
+     与 ArcaeaData 信标 songlist 已就位 `/sdcard/ArcaeaData/`。
+   - ⏳ 待点检（需 UI 输入，用户操作）：① 登录三字段（u1test1234 / arcaea.tipb5.top / test1234）
+     ② Server Address 行观感 ③ 曲库第一首显示 ARCAEADATA-OK。
+   - 期间修复：fopen(mode) 传字符而非指针的 SIGSEGV（详见 patches.md 踩坑录 5b）。
+2. **服务器部署**：已由用户执行（公网验收 12/12 中全解锁/新登录逻辑已生效）。
 3. ⬜ P6 armeabi-v7a 32 位补丁（可选；arm64 已覆盖雷电与主流真机）

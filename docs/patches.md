@@ -63,6 +63,10 @@ android:requestLegacyExternalStorage="true"
    正确做法：`B` 到正常收尾（0x847864）。
 4. ⚠️ keystone ARM64 不认 `;` 开头的注释行（当指令解析报 KS_ERR_ASM_INVALIDOPERAND）——汇编前过滤注释。
 5. ⚠️ fgets 参数序：x0=buf, x1=n, x2=FILE*（弄反直接 SIGSEGV）。
+5b. 🔥 **fopen 的 mode 是字符串指针不是字符**：压栈时常把 "r" 改成 `mov w1,#0x72` 省 4 字节
+   ——运行时 `__sflags` 按指针解引用 0x72（'r' 的 ASCII）→ SIGSEGV fault addr 0x72，
+   栈顶特征 `__sflags ← fopen+26`。mode 必须是 `"r\0"` 数据区串的地址（adrp+add）。
+   同理 fwrite/fread 的 size/nmemb 是整数 ✓、fopen 的两个参数都是指针 ✓。
 6. ⚠️ 雷电/模拟器 UI 输入通道：Cocos TextField 只接受"粘贴"级输入（type 动作=一次粘贴），
    adb input text / 键盘事件均无效；且粘贴内容=安卓侧剪贴板快照，宿主 Set-Clipboard 不同步。
 7. ⚠️ **104 错误来源判定法**：官方服务器与私服都可能返回 104（"用户名或密码错误"），
